@@ -1,0 +1,1035 @@
+{
+  "version": 8,
+  "units": "kg",
+  "exercises": [
+    {
+      "id": "lat-pulldown",
+      "name": "Lehúzás csigán",
+      "name_en": "Lat pulldown",
+      "muscles_primary": [
+        "back"
+      ],
+      "muscles_secondary": [
+        "biceps"
+      ],
+      "equipment": "cable machine",
+      "start_kg": 50,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Fentről lehúzás"
+    },
+    {
+      "id": "lat-pulldown-close",
+      "name": "Szűk fogású lehúzás csigán",
+      "name_en": "Close-grip lat pulldown",
+      "muscles_primary": [
+        "back"
+      ],
+      "muscles_secondary": [
+        "biceps"
+      ],
+      "equipment": "cable machine",
+      "start_kg": 57,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Fentről lehúzás szűken"
+    },
+    {
+      "id": "cable-pushdown-bar",
+      "name": "Tricepsz letolás egyenes rúddal",
+      "name_en": "Straight-bar triceps pushdown",
+      "muscles_primary": [
+        "triceps"
+      ],
+      "muscles_secondary": [],
+      "equipment": "cable",
+      "start_kg": 20,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Csigáról lehúzás"
+    },
+    {
+      "id": "seated-row",
+      "name": "Ülő evezés csigán",
+      "name_en": "Seated row",
+      "muscles_primary": [
+        "back"
+      ],
+      "muscles_secondary": [
+        "biceps",
+        "rear delts"
+      ],
+      "equipment": "cable machine",
+      "start_kg": 47,
+      "per_side": false,
+      "start_note": "47–57, old machine",
+      "show_lbs": false,
+      "my_name": "Evezés"
+    },
+    {
+      "id": "chest-supported-row",
+      "name": "Mellkastámaszos evezés",
+      "name_en": "Chest-supported row",
+      "muscles_primary": [
+        "back"
+      ],
+      "muscles_secondary": [
+        "rear delts",
+        "biceps"
+      ],
+      "equipment": "plate-loaded machine",
+      "start_kg": 30,
+      "per_side": true,
+      "start_note": "60 total",
+      "show_lbs": false,
+      "my_name": "Chest supported row"
+    },
+    {
+      "id": "rope-overhead-ext",
+      "name": "Tricepsz nyújtás fej fölött, kötéllel",
+      "name_en": "Overhead rope triceps extension",
+      "muscles_primary": [
+        "triceps"
+      ],
+      "muscles_secondary": [],
+      "equipment": "cable",
+      "start_kg": 17.5,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Kötél fej felett"
+    },
+    {
+      "id": "rope-pushdown",
+      "name": "Tricepsz letolás kötéllel",
+      "name_en": "Rope pushdown",
+      "muscles_primary": [
+        "triceps"
+      ],
+      "muscles_secondary": [],
+      "equipment": "cable",
+      "start_kg": 21,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Kötél fentről"
+    },
+    {
+      "id": "skullcrusher",
+      "name": "Francia nyomás EZ-rúddal",
+      "name_en": "Skull crusher",
+      "muscles_primary": [
+        "triceps"
+      ],
+      "muscles_secondary": [],
+      "equipment": "EZ bar",
+      "start_kg": 25,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Francia skullcrush"
+    },
+    {
+      "id": "single-arm-pushdown",
+      "name": "Egykezes tricepsz letolás csigán",
+      "name_en": "Single-arm cable pushdown",
+      "muscles_primary": [
+        "triceps"
+      ],
+      "muscles_secondary": [],
+      "equipment": "cable",
+      "start_kg": 8.75,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Egykezes tri csiga"
+    },
+    {
+      "id": "chest-press-machine-old",
+      "name": "Gépi mellnyomás (régi gép)",
+      "name_en": "Chest press machine (old)",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [
+        "triceps",
+        "shoulders"
+      ],
+      "equipment": "machine",
+      "archived": true,
+      "note": "Archived: Mellnyomás gépen is the main chest press",
+      "start_kg": 130,
+      "per_side": false,
+      "start_note": "old machine",
+      "show_lbs": false,
+      "my_name": "Mellnyomó gép (régi)"
+    },
+    {
+      "id": "chest-press-machine",
+      "name": "Gépi mellnyomás",
+      "name_en": "Machine chest press",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [
+        "triceps",
+        "shoulders"
+      ],
+      "equipment": "machine",
+      "start_kg": 60,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Mellnyomás gépen"
+    },
+    {
+      "id": "bench-press",
+      "name": "Fekvenyomás rúddal",
+      "name_en": "Barbell bench press",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [
+        "triceps",
+        "shoulders"
+      ],
+      "equipment": "barbell",
+      "start_kg": 60,
+      "per_side": false,
+      "start_note": "60–65",
+      "show_lbs": false,
+      "my_name": "Bench press"
+    },
+    {
+      "id": "db-bench-press",
+      "name": "Fekvenyomás kézisúlyzóval",
+      "name_en": "Dumbbell bench press",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [
+        "triceps",
+        "shoulders"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": 22,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Padon dumbbell"
+    },
+    {
+      "id": "cable-fly-low-high",
+      "name": "Tárogatás alsó csigáról",
+      "name_en": "Low-to-high cable fly",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [
+        "shoulders"
+      ],
+      "equipment": "cable",
+      "start_kg": 11.25,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Kétoldalról felhúzás"
+    },
+    {
+      "id": "cable-crossover",
+      "name": "Kábelkeresztezés felső csigán",
+      "name_en": "Cable crossover",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [],
+      "equipment": "cable",
+      "start_kg": 10,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Torony kétoldal"
+    },
+    {
+      "id": "pec-deck",
+      "name": "Tárogatás gépen",
+      "name_en": "Pec deck fly",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [],
+      "equipment": "machine",
+      "start_kg": 15,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Tárogatás"
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Kalapács bicepsz",
+      "name_en": "Hammer curl",
+      "muscles_primary": [
+        "biceps"
+      ],
+      "muscles_secondary": [
+        "forearms"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": 12,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Kalapács"
+    },
+    {
+      "id": "rope-curl",
+      "name": "Egykezes bicepsz hajlítás csigán",
+      "name_en": "Single-arm cable curl",
+      "muscles_primary": [
+        "biceps"
+      ],
+      "muscles_secondary": [
+        "forearms"
+      ],
+      "equipment": "cable",
+      "start_kg": null,
+      "per_side": false,
+      "start_note": "old machine settings: side tower 14; main tower 8, 10",
+      "show_lbs": false,
+      "my_name": "Kötél bic"
+    },
+    {
+      "id": "preacher-machine",
+      "name": "Scott-pados bicepsz gépen",
+      "name_en": "Preacher curl machine",
+      "muscles_primary": [
+        "biceps"
+      ],
+      "muscles_secondary": [],
+      "equipment": "plate-loaded machine",
+      "start_kg": 25,
+      "per_side": true,
+      "show_lbs": false,
+      "my_name": "Preacher gép"
+    },
+    {
+      "id": "ez-bar-curl",
+      "name": "Bicepsz hajlítás EZ-rúddal",
+      "name_en": "EZ bar curl",
+      "muscles_primary": [
+        "biceps"
+      ],
+      "muscles_secondary": [],
+      "equipment": "EZ bar",
+      "start_kg": 7.5,
+      "per_side": true,
+      "show_lbs": false,
+      "my_name": "Francia rúd"
+    },
+    {
+      "id": "shoulder-press",
+      "name": "Vállból nyomás ülve, kézisúlyzóval",
+      "name_en": "Dumbbell shoulder press",
+      "muscles_primary": [
+        "shoulders"
+      ],
+      "muscles_secondary": [
+        "triceps"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": 20,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Shoulder press"
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Oldalemelés csigán",
+      "name_en": "Cable lateral raise",
+      "muscles_primary": [
+        "shoulders"
+      ],
+      "muscles_secondary": [],
+      "equipment": "cable",
+      "start_kg": 3.75,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Csigáról oldalemelés"
+    },
+    {
+      "id": "db-lateral-raise",
+      "name": "Oldalemelés kézisúlyzóval",
+      "name_en": "Dumbbell lateral raise",
+      "muscles_primary": [
+        "shoulders"
+      ],
+      "muscles_secondary": [],
+      "equipment": "dumbbell",
+      "start_kg": 9,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Váll oldal kézisúlyzóval"
+    },
+    {
+      "id": "face-pull",
+      "name": "Arcig húzás kötéllel",
+      "name_en": "Face pull",
+      "muscles_primary": [
+        "rear delts"
+      ],
+      "muscles_secondary": [
+        "back"
+      ],
+      "equipment": "cable",
+      "start_kg": 21.25,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Face pull"
+    },
+    {
+      "id": "reverse-pec-deck",
+      "name": "Fordított tárogatás gépen",
+      "name_en": "Reverse pec deck",
+      "muscles_primary": [
+        "rear delts"
+      ],
+      "muscles_secondary": [
+        "back"
+      ],
+      "equipment": "machine",
+      "start_kg": 25,
+      "per_side": false,
+      "start_note": "newest machine",
+      "show_lbs": false,
+      "my_name": "Váll hátra pec"
+    },
+    {
+      "id": "twisting-crunch",
+      "name": "Hasprés törzsfordítással, súllyal",
+      "name_en": "Weighted twisting crunch",
+      "muscles_primary": [
+        "abs"
+      ],
+      "muscles_secondary": [
+        "obliques"
+      ],
+      "equipment": "weight plate or dumbbell",
+      "start_kg": 10,
+      "per_side": false,
+      "start_note": "turn to each side at the top",
+      "show_lbs": false,
+      "my_name": "Haspres 2 oldal"
+    },
+    {
+      "id": "side-reach",
+      "name": "Oldalsó hasprés",
+      "name_en": "Oblique side reach",
+      "muscles_primary": [
+        "obliques"
+      ],
+      "muscles_secondary": [],
+      "equipment": "bodyweight",
+      "start_kg": null,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Has oldalra reach"
+    },
+    {
+      "id": "ab-crunch-machine",
+      "name": "Hasprés gépen",
+      "name_en": "Ab crunch machine",
+      "muscles_primary": [
+        "abs"
+      ],
+      "muscles_secondary": [],
+      "equipment": "machine",
+      "start_kg": 60,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Haspres gép"
+    },
+    {
+      "id": "plank",
+      "name": "Alkartámasz",
+      "name_en": "Plank",
+      "muscles_primary": [
+        "abs"
+      ],
+      "muscles_secondary": [],
+      "equipment": "bodyweight",
+      "to_check": "Timed exercise: needs F10 (P1)",
+      "start_kg": null,
+      "per_side": false,
+      "start_note": "55 s",
+      "show_lbs": false,
+      "my_name": "Plank",
+      "timed": "sec"
+    },
+    {
+      "id": "seated-calf",
+      "name": "Vádliemelés ülve",
+      "name_en": "Seated calf raise",
+      "muscles_primary": [
+        "calves"
+      ],
+      "muscles_secondary": [],
+      "equipment": "plate-loaded machine",
+      "start_kg": 15,
+      "per_side": true,
+      "start_note": "30 total",
+      "show_lbs": false,
+      "my_name": "Ülő vádli"
+    },
+    {
+      "id": "standing-calf",
+      "name": "Vádliemelés állva",
+      "name_en": "Standing calf raise",
+      "muscles_primary": [
+        "calves"
+      ],
+      "muscles_secondary": [],
+      "equipment": "machine",
+      "start_kg": 85,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Álló vádli"
+    },
+    {
+      "id": "leg-press",
+      "name": "Lábtolás",
+      "name_en": "Leg press",
+      "muscles_primary": [
+        "quads"
+      ],
+      "muscles_secondary": [
+        "glutes"
+      ],
+      "equipment": "machine",
+      "start_kg": 120,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Toló"
+    },
+    {
+      "id": "leg-extension",
+      "name": "Lábnyújtás gépen",
+      "name_en": "Leg extension",
+      "muscles_primary": [
+        "quads"
+      ],
+      "muscles_secondary": [],
+      "equipment": "machine",
+      "start_kg": 40,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Extension"
+    },
+    {
+      "id": "seated-leg-curl",
+      "name": "Lábhajlítás ülve, gépen",
+      "name_en": "Seated leg curl",
+      "muscles_primary": [
+        "hamstrings"
+      ],
+      "muscles_secondary": [],
+      "equipment": "machine",
+      "start_kg": 90,
+      "per_side": false,
+      "start_note": "old machine, backrest half-working",
+      "show_lbs": false,
+      "my_name": "Curl (ülő)"
+    },
+    {
+      "id": "lying-leg-curl",
+      "name": "Lábhajlítás fekve, gépen",
+      "name_en": "Lying leg curl",
+      "muscles_primary": [
+        "hamstrings"
+      ],
+      "muscles_secondary": [],
+      "equipment": "machine",
+      "start_kg": 40,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Curl (fekve)"
+    },
+    {
+      "id": "hack-squat",
+      "name": "Hack guggolás",
+      "name_en": "Hack squat",
+      "muscles_primary": [
+        "quads"
+      ],
+      "muscles_secondary": [
+        "glutes"
+      ],
+      "equipment": "machine",
+      "start_kg": 80,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Hack guggolás"
+    },
+    {
+      "id": "rdl-db",
+      "name": "Román felhúzás kézisúlyzóval",
+      "name_en": "Romanian deadlift (dumbbell)",
+      "muscles_primary": [
+        "hamstrings"
+      ],
+      "muscles_secondary": [
+        "glutes",
+        "back"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": 16,
+      "per_side": false,
+      "start_note": "16–18",
+      "show_lbs": false,
+      "my_name": "RDL"
+    },
+    {
+      "id": "rdl-bb",
+      "name": "Román felhúzás rúddal",
+      "name_en": "Romanian deadlift (barbell)",
+      "muscles_primary": [
+        "hamstrings"
+      ],
+      "muscles_secondary": [
+        "glutes",
+        "back"
+      ],
+      "equipment": "barbell",
+      "start_kg": 15,
+      "per_side": true,
+      "show_lbs": false,
+      "my_name": "RDL rúddal"
+    },
+    {
+      "id": "lunge",
+      "name": "Kitörés kézisúlyzóval",
+      "name_en": "Lunge",
+      "muscles_primary": [
+        "quads"
+      ],
+      "muscles_secondary": [
+        "glutes"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": 9,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Kitörés"
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Serleg guggolás",
+      "name_en": "Goblet squat",
+      "muscles_primary": [
+        "quads"
+      ],
+      "muscles_secondary": [
+        "glutes"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": 18,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Goblet squat"
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Bolgár guggolás",
+      "name_en": "Bulgarian split squat",
+      "muscles_primary": [
+        "quads"
+      ],
+      "muscles_secondary": [
+        "glutes"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": 6,
+      "per_side": false,
+      "start_note": "per hand",
+      "show_lbs": false,
+      "my_name": "Bolgár guggolás"
+    },
+    {
+      "id": "hip-thrust",
+      "name": "Csípőtolás",
+      "name_en": "Hip thrust",
+      "muscles_primary": [
+        "glutes"
+      ],
+      "muscles_secondary": [
+        "hamstrings"
+      ],
+      "equipment": "machine",
+      "start_kg": 40,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Hip thrust"
+    },
+    {
+      "id": "treadmill",
+      "name": "Futás futópadon",
+      "name_en": "Treadmill run",
+      "muscles_primary": [
+        "cardio"
+      ],
+      "muscles_secondary": [],
+      "equipment": "treadmill",
+      "to_check": "Timed exercise: needs F10 (P1)",
+      "start_kg": null,
+      "per_side": false,
+      "start_note": "10 min at speed 8",
+      "show_lbs": false,
+      "my_name": "Futás",
+      "timed": "min"
+    },
+    {
+      "id": "back-squat",
+      "name": "Guggolás rúddal",
+      "name_en": "Barbell back squat",
+      "muscles_primary": [
+        "quads",
+        "glutes"
+      ],
+      "muscles_secondary": [
+        "abs"
+      ],
+      "equipment": "barbell",
+      "start_kg": null,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Guggolás rúddal"
+    },
+    {
+      "id": "pull-up",
+      "name": "Húzódzkodás",
+      "name_en": "Pull-up",
+      "muscles_primary": [
+        "back"
+      ],
+      "muscles_secondary": [
+        "biceps"
+      ],
+      "equipment": "bodyweight",
+      "start_kg": null,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Húzódzkodás"
+    },
+    {
+      "id": "incline-db-press",
+      "name": "Ferdepados nyomás kézisúlyzóval",
+      "name_en": "Incline dumbbell press",
+      "muscles_primary": [
+        "chest"
+      ],
+      "muscles_secondary": [
+        "shoulders",
+        "triceps"
+      ],
+      "equipment": "dumbbell",
+      "start_kg": null,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Ferdepados nyomás kézisúlyzóval"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "name": "Gépi vállnyomás",
+      "name_en": "Machine shoulder press",
+      "muscles_primary": [
+        "shoulders"
+      ],
+      "muscles_secondary": [
+        "triceps"
+      ],
+      "equipment": "machine",
+      "start_kg": null,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Gépi vállnyomás"
+    },
+    {
+      "id": "kneeling-cable-crunch",
+      "name": "Hasprés csigán, térdelve",
+      "name_en": "Kneeling cable crunch",
+      "muscles_primary": [
+        "abs"
+      ],
+      "muscles_secondary": [],
+      "equipment": "cable",
+      "start_kg": null,
+      "per_side": false,
+      "show_lbs": false,
+      "my_name": "Hasprés csigán, térdelve"
+    }
+  ],
+  "routines": [
+    {
+      "name": "Full Body A",
+      "weekday": "Monday",
+      "exercises": [
+        {
+          "exercise": "leg-press",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "2:00",
+          "alternatives": [
+            "hack-squat",
+            "goblet-squat"
+          ]
+        },
+        {
+          "exercise": "incline-db-press",
+          "sets": 2,
+          "reps": "8-10",
+          "rest": "2:00",
+          "alternatives": [
+            "chest-press-machine"
+          ]
+        },
+        {
+          "exercise": "pull-up",
+          "sets": 2,
+          "reps": "6-10",
+          "rest": "2:00",
+          "alternatives": [
+            "lat-pulldown-close",
+            "lat-pulldown"
+          ]
+        },
+        {
+          "exercise": "lying-leg-curl",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:30",
+          "alternatives": [
+            "seated-leg-curl"
+          ]
+        },
+        {
+          "exercise": "cable-lateral-raise",
+          "sets": 2,
+          "reps": "12-15 per arm",
+          "rest": "1:00",
+          "alternatives": [
+            "db-lateral-raise"
+          ]
+        },
+        {
+          "exercise": "rope-overhead-ext",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:15",
+          "alternatives": [
+            "skullcrusher"
+          ]
+        },
+        {
+          "exercise": "seated-calf",
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "1:00",
+          "alternatives": [
+            "standing-calf"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Upper",
+      "weekday": "Wednesday",
+      "exercises": [
+        {
+          "exercise": "bench-press",
+          "sets": 2,
+          "reps": "6-8",
+          "rest": "2:30",
+          "alternatives": [
+            "db-bench-press",
+            "chest-press-machine"
+          ]
+        },
+        {
+          "exercise": "chest-supported-row",
+          "sets": 2,
+          "reps": "8-10",
+          "rest": "2:00",
+          "alternatives": [
+            "seated-row"
+          ]
+        },
+        {
+          "exercise": "shoulder-press",
+          "sets": 2,
+          "reps": "8-10",
+          "rest": "2:00",
+          "alternatives": [
+            "machine-shoulder-press"
+          ]
+        },
+        {
+          "exercise": "lat-pulldown",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:45",
+          "alternatives": [
+            "pull-up",
+            "lat-pulldown-close"
+          ]
+        },
+        {
+          "exercise": "db-lateral-raise",
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "1:15",
+          "alternatives": [
+            "cable-lateral-raise"
+          ]
+        },
+        {
+          "exercise": "ez-bar-curl",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:15",
+          "alternatives": [
+            "preacher-machine",
+            "hammer-curl"
+          ]
+        },
+        {
+          "exercise": "rope-pushdown",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:15",
+          "alternatives": [
+            "cable-pushdown-bar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lower",
+      "weekday": "Thursday",
+      "exercises": [
+        {
+          "exercise": "back-squat",
+          "sets": 2,
+          "reps": "6-8",
+          "rest": "3:00",
+          "alternatives": [
+            "hack-squat"
+          ]
+        },
+        {
+          "exercise": "rdl-bb",
+          "sets": 2,
+          "reps": "8-10",
+          "rest": "2:30",
+          "alternatives": [
+            "rdl-db"
+          ]
+        },
+        {
+          "exercise": "bulgarian-split-squat",
+          "sets": 2,
+          "reps": "8-10 per leg",
+          "rest": "2:00",
+          "alternatives": [
+            "lunge"
+          ]
+        },
+        {
+          "exercise": "seated-leg-curl",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:30",
+          "alternatives": [
+            "lying-leg-curl"
+          ]
+        },
+        {
+          "exercise": "standing-calf",
+          "sets": 2,
+          "reps": "10-15",
+          "rest": "1:15",
+          "alternatives": [
+            "seated-calf"
+          ]
+        },
+        {
+          "exercise": "kneeling-cable-crunch",
+          "sets": 2,
+          "reps": "10-15",
+          "rest": "1:00",
+          "alternatives": [
+            "ab-crunch-machine",
+            "twisting-crunch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Full Body B",
+      "weekday": "Saturday",
+      "exercises": [
+        {
+          "exercise": "hip-thrust",
+          "sets": 2,
+          "reps": "8-10",
+          "rest": "2:00",
+          "alternatives": []
+        },
+        {
+          "exercise": "db-bench-press",
+          "sets": 2,
+          "reps": "8-10",
+          "rest": "2:00",
+          "alternatives": [
+            "chest-press-machine"
+          ]
+        },
+        {
+          "exercise": "seated-row",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:45",
+          "alternatives": [
+            "chest-supported-row"
+          ]
+        },
+        {
+          "exercise": "leg-extension",
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "1:15",
+          "alternatives": [
+            "goblet-squat"
+          ]
+        },
+        {
+          "exercise": "reverse-pec-deck",
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "1:00",
+          "alternatives": [
+            "face-pull"
+          ]
+        },
+        {
+          "exercise": "hammer-curl",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "1:00",
+          "alternatives": [
+            "rope-curl"
+          ]
+        },
+        {
+          "exercise": "plank",
+          "sets": 2,
+          "reps": "30-60 s",
+          "rest": "1:00",
+          "alternatives": [
+            "ab-crunch-machine"
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Weights in kg. One set of weights for all gyms (4% values used where TF gym and 4% differed). show_lbs adds the lbs value in brackets for machines labelled in lbs. name = Hungarian name (shown on top), name_en = English (shown below), my_name = the name from my notes (kept for search)."
+}
