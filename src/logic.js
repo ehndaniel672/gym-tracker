@@ -14,12 +14,12 @@ export const isDumbbell = (ex) => /dumbbell/.test(ex.equipment || '')
 
 export function fmtWeight(ex, kg) {
   if (kg == null) return '—'
-  if (isBodyweight(ex)) return kg === 0 ? 'Testsúly' : `Testsúly + ${num(kg)} kg`
+  if (isBodyweight(ex)) return kg === 0 ? 'Bodyweight' : `Bodyweight + ${num(kg)} kg`
   if (ex.timed) return ''
   return `${num(kg)} kg`
 }
 export function repsUnit(ex) {
-  return ex.timed === 'sec' ? 'mp' : ex.timed === 'min' ? 'perc' : 'reps'
+  return ex.timed === 'sec' ? 'sec' : ex.timed === 'min' ? 'min' : 'reps'
 }
 export function fmtSet(ex, s) {
   if (!s) return '—'

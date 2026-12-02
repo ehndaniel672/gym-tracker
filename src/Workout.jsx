@@ -76,7 +76,7 @@ export default function Workout({ workoutId, onExit }) {
       {sheet === 'list' ? (
         <Sheet title="Exercises" onClose={() => setSheet(null)}>
           <button type="button" className="list-row" onClick={() => { setWarmupOpen(true); setSheet(null) }}>
-            <span className="ex-hu">Bemelegítés</span>
+            <span className="ex-hu">Warm-up</span>
             <span className="muted small">{warmupSummary(workout.warmup)}</span>
           </button>
           {wes.map((w, i) => {
@@ -114,7 +114,7 @@ export default function Workout({ workoutId, onExit }) {
 function warmupSummary(w) {
   if (!w || w.status === 'pending') return 'not filled in'
   if (w.status === 'skipped') return 'skipped'
-  return `${w.minutes} perc · ${fmtNum(w.incline_pct)} % · ${fmtNum(w.speed_kmh ? Math.round(w.speed_kmh * 10) / 10 : 0)} km/h`
+  return `${w.minutes} min · ${fmtNum(w.incline_pct)} % · ${fmtNum(w.speed_kmh ? Math.round(w.speed_kmh * 10) / 10 : 0)} km/h`
 }
 
 function ExercisePanel({ we, ex: exStored, sets, isLast, onNext, onFinish, onEdit }) {
@@ -189,7 +189,7 @@ function Entry({ we, ex, index, last, today }) {
   const [busy, setBusy] = useState(false)
   useEffect(() => { weightStep(ex).then(setStep) }, [ex])
 
-  const perSide = ex.per_side ? ' / oldal' : ''
+  const perSide = ex.per_side ? ' / side' : ''
   const sub = ex.show_lbs && kg ? `(${fmtNum(kgToLb(kg))} lb)${perSide}` : perSide.trim()
   const canLog = !busy && reps > 0 && (ex.timed || kg != null)
   const cycle = () => setType(SET_TYPES[(SET_TYPES.indexOf(type) + 1) % SET_TYPES.length])
@@ -301,11 +301,11 @@ function WarmupCard({ workout, onStay, onDone }) {
     return (
       <section className="panel warm">
         <div className="ex-head">
-          <span className="exname"><span className="ex-hu">Bemelegítés</span><span className="ex-en">Incline treadmill walk</span></span>
+          <span className="exname"><span className="ex-hu">Warm-up</span><span className="ex-en">Incline treadmill walk</span></span>
         </div>
         <div className="row-gap">
-          <button type="button" className="btn accent grow" onClick={did}>Csináltam</button>
-          <button type="button" className="btn ghost grow" onClick={() => { save({ status: 'skipped' }); onDone() }}>Kihagyom</button>
+          <button type="button" className="btn accent grow" onClick={did}>I did it</button>
+          <button type="button" className="btn ghost grow" onClick={() => { save({ status: 'skipped' }); onDone() }}>Skip</button>
         </div>
       </section>
     )
@@ -315,14 +315,14 @@ function WarmupCard({ workout, onStay, onDone }) {
   return (
     <section className="panel warm">
       <div className="ex-head">
-        <span className="exname"><span className="ex-hu">Bemelegítés</span><span className="ex-en">Incline treadmill walk</span></span>
-        <button type="button" className="link-btn" onClick={() => { save({ status: 'skipped' }); onDone() }}>Kihagyom</button>
+        <span className="exname"><span className="ex-hu">Warm-up</span><span className="ex-en">Incline treadmill walk</span></span>
+        <button type="button" className="link-btn" onClick={() => { save({ status: 'skipped' }); onDone() }}>Skip</button>
       </div>
       <div className="warm-grid">
-        <Stepper value={w.minutes} sub="perc" minusLabel="Fewer minutes" plusLabel="More minutes"
+        <Stepper value={w.minutes} sub="min" minusLabel="Fewer minutes" plusLabel="More minutes"
           onMinus={() => save({ minutes: Math.max(1, w.minutes - 1) })} onPlus={() => save({ minutes: w.minutes + 1 })}
           onTap={() => { const n = askNumber('Minutes', w.minutes); if (n != null) save({ minutes: Math.round(n) }) }} />
-        <Stepper value={`${fmtNum(w.incline_pct)} %`} sub="emelkedő" minusLabel="Less incline" plusLabel="More incline"
+        <Stepper value={`${fmtNum(w.incline_pct)} %`} sub="incline" minusLabel="Less incline" plusLabel="More incline"
           onMinus={() => save({ incline_pct: Math.max(0, round2(w.incline_pct - 0.5)) })} onPlus={() => save({ incline_pct: round2(w.incline_pct + 0.5) })}
           onTap={() => { const n = askNumber('Incline %', w.incline_pct); if (n != null) save({ incline_pct: n }) }} />
         <Stepper value={fmtNum(speedShown)} sub={unit === 'mph' ? 'mph' : 'km/h'} minusLabel="Slower" plusLabel="Faster"
@@ -334,7 +334,7 @@ function WarmupCard({ workout, onStay, onDone }) {
           <button type="button" className={unit === 'kmh' ? 'on' : ''} onClick={() => setSetting('speedUnit', 'kmh')}>km/h</button>
           <button type="button" className={unit === 'mph' ? 'on' : ''} onClick={() => setSetting('speedUnit', 'mph')}>mph</button>
         </div>
-        <button type="button" className="btn ghost grow" onClick={onDone}>Kész</button>
+        <button type="button" className="btn ghost grow" onClick={onDone}>Done</button>
       </div>
     </section>
   )

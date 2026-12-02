@@ -30,7 +30,7 @@ export default function Start({ onOpen }) {
         <div className="continue-bar">
           <span>
             <strong>{open.name}</strong> in progress
-            {!sameDay(open.started) ? <span className="muted small"> · started {new Date(open.started).toLocaleDateString('hu-HU')}</span> : null}
+            {!sameDay(open.started) ? <span className="muted small"> · started {new Date(open.started).toLocaleDateString('en-GB')}</span> : null}
           </span>
           <span className="row-gap">
             {!sameDay(open.started) ? (
