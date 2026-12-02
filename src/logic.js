@@ -86,7 +86,8 @@ export async function startWorkout(routine) {
       exercises.map((x, i) => ({
         id: uid(),
         workout_id: id,
-        exercise_id: x.exercise,
+        exercise_id: (routine.swaps || {})[x.exercise] || x.exercise,
+        original_exercise_id: (routine.swaps || {})[x.exercise] ? x.exercise : null,
         order: i,
         target_sets: x.sets,
         planned_sets: x.sets,
@@ -109,6 +110,8 @@ export async function addExerciseToWorkout(workoutId, exerciseId) {
 }
 
 export async function logSet(we, index, { kg, reps, set_type, rpe }) {
+  const rest = restSeconds(we.rest_sec, await getSetting('defaultRestSec'))
+  await db.workouts.update(we.workout_id, { rest_ends_at: Date.now() + rest * 1000, rest_total: rest, updated_at: now() })
   await db.sets.add({
     id: uid(), workout_id: we.workout_id, workout_exercise_id: we.id, exercise_id: we.exercise_id,
     set_index: index, set_type, kg, reps, rpe: rpe ?? null, completed_at: now(), updated_at: now(),
@@ -134,6 +137,32 @@ export async function lastWarmup(excludeId) {
   const ws = await db.workouts.orderBy('started').reverse().toArray()
   const w = ws.find((x) => x.id !== excludeId && x.warmup && x.warmup.status === 'done')
   return w ? w.warmup : { minutes: 10, incline_pct: 8, speed_kmh: 5 }
+}
+
+export function restSeconds(v, fallback) {
+  if (v == null || v === '') return fallback
+  if (typeof v === 'number') return v
+  const m = String(v).match(/^(\d+):(\d{2})$/)
+  return m ? Number(m[1]) * 60 + Number(m[2]) : fallback
+}
+
+// Swap (F23): replace the exercise for this workout; remembered on the routine until swapped back.
+export async function swapExercise(we, workout, targetId) {
+  const original = we.original_exercise_id || we.exercise_id
+  const undo = targetId === original
+  await db.workoutExercises.update(we.id, {
+    exercise_id: targetId,
+    original_exercise_id: undo ? null : original,
+  })
+  if (workout.routine_id) {
+    const r = await db.routines.get(workout.routine_id)
+    if (r) {
+      const swaps = { ...(r.swaps || {}) }
+      if (undo) delete swaps[original]
+      else swaps[original] = targetId
+      await db.routines.update(r.id, { swaps, updated_at: now() })
+    }
+  }
 }
 
 export const normalize = (s) =>

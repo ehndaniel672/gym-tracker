@@ -3,10 +3,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, now, setSetting } from './db'
 import {
   SET_TYPES, SET_TYPE_LABEL, fmtSet, fmtWeight, fmtNum, kgToLb, kmhToMph, mphToKmh, repsUnit, repsStep,
-  weightStep, lastTimeSets, prefill, logSet, finishWorkout, lastWarmup, addExerciseToWorkout, normalize,
+  weightStep, lastTimeSets, prefill, logSet, finishWorkout, lastWarmup, addExerciseToWorkout, normalize, swapExercise,
   isBodyweight,
 } from './logic'
-import { Stepper, Sheet, ExName, askNumber } from './ui'
+import { Stepper, Sheet, ExName, useNumPad } from './ui'
+import { RestBar, unlockAudio, useWakeLock } from './Rest'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
@@ -18,13 +19,15 @@ export default function Workout({ workoutId, onExit }) {
   const [sheet, setSheet] = useState(null) // 'list' | 'add' | 'finish' | {edit: set}
   const [warmupOpen, setWarmupOpen] = useState(false)
   const exMap = useMemo(() => Object.fromEntries(exList.map((e) => [e.id, e])), [exList])
+  const warmupSetting = useLiveQuery(() => db.settings.get('warmupCard'), [])
+  useWakeLock()
 
   if (!workout) return <main className="screen"><p className="muted">Loading…</p></main>
   const idx = Math.min(workout.current_index || 0, Math.max(wes.length - 1, 0))
   const we = wes[idx]
   const ex = we && exMap[we.exercise_id]
   const go = (i) => db.workouts.update(workoutId, { current_index: i, updated_at: now() })
-  const showWarmup = warmupOpen || (idx === 0 && workout.warmup?.status === 'pending')
+  const showWarmup = warmupOpen || (idx === 0 && workout.warmup?.status === 'pending' && warmupSetting?.value !== false)
 
   async function finish() {
     await finishWorkout(workoutId)
@@ -57,7 +60,11 @@ export default function Workout({ workoutId, onExit }) {
 
       {we && ex ? (
         <ExercisePanel
-          key={we.id}
+          key={we.id + ':' + we.exercise_id}
+          workout={workout}
+          original={we.original_exercise_id ? exMap[we.original_exercise_id] : null}
+          exMap={exMap}
+          onSwap={() => setSheet('swap')}
           we={we}
           ex={ex}
           sets={allSets.filter((s) => s.workout_exercise_id === we.id)}
@@ -94,6 +101,25 @@ export default function Workout({ workoutId, onExit }) {
           ) : null}
         </Sheet>
       ) : null}
+      {sheet === 'swap' && we ? (
+        <Sheet title={`Swap ${exMap[we.original_exercise_id || we.exercise_id]?.name || ''} for…`} onClose={() => setSheet(null)}>
+          <p className="muted small">Remembered for the next {workout.name} workout until you swap back.</p>
+          {[we.original_exercise_id || we.exercise_id, ...(we.alternatives || [])].map((id) => {
+            const e = exMap[id]
+            return e ? (
+              <button type="button" key={id} className={'list-row' + (id === we.exercise_id ? ' current' : '')}
+                onClick={async () => { await swapExercise(we, workout, id); setSheet(null) }}>
+                <ExName ex={e} />
+                <span className="muted small nowrap">{e.start_kg != null ? fmtWeight(e, e.start_kg) : ''}</span>
+              </button>
+            ) : null
+          })}
+          <button type="button" className="btn ghost full" onClick={() => setSheet('swapSearch')}>Search other exercise</button>
+        </Sheet>
+      ) : null}
+      {sheet === 'swapSearch' && we ? (
+        <AddExercise title="Swap for any exercise" exercises={exList} onPick={async (id) => { await swapExercise(we, workout, id); setSheet(null) }} onClose={() => setSheet(null)} />
+      ) : null}
       {sheet === 'add' ? (
         <AddExercise exercises={exList} onPick={async (id) => { await addExerciseToWorkout(workoutId, id); setSheet(null) }} onClose={() => setSheet(null)} />
       ) : null}
@@ -117,7 +143,7 @@ function warmupSummary(w) {
   return `${w.minutes} min · ${fmtNum(w.incline_pct)} % · ${fmtNum(w.speed_kmh ? Math.round(w.speed_kmh * 10) / 10 : 0)} km/h`
 }
 
-function ExercisePanel({ we, ex: exStored, sets, isLast, onNext, onFinish, onEdit }) {
+function ExercisePanel({ workout, original, exMap, onSwap, we, ex: exStored, sets, isLast, onNext, onFinish, onEdit }) {
   const [lbOn, setLbOn] = useState(!!exStored.show_lbs)
   const ex = useMemo(() => ({ ...exStored, show_lbs: lbOn }), [exStored, lbOn])
   const last = useLiveQuery(() => lastTimeSets(ex.id, we.workout_id), [ex.id, we.workout_id])
@@ -132,8 +158,12 @@ function ExercisePanel({ we, ex: exStored, sets, isLast, onNext, onFinish, onEdi
       <section className="panel">
         <div className="ex-head">
           <ExName ex={ex} big />
-          {we.target_reps ? <span className="muted small nowrap">{we.target_sets} × {String(we.target_reps).replace('-', '–')}</span> : null}
+          <span className="head-side">
+            <button type="button" className="btn ghost small-btn" onClick={onSwap} aria-label="Swap for an alternative exercise">⇄ Swap</button>
+            {we.target_reps ? <span className="muted small nowrap">{we.target_sets} × {String(we.target_reps).replace('-', '–')}</span> : null}
+          </span>
         </div>
+        {original ? <span className="accent small">Swapped in for {original.name}</span> : null}
         <div className="set-grid set-head muted small">
           <span>Set</span><span>Last time</span><span>Today</span><span></span>
         </div>
@@ -146,7 +176,7 @@ function ExercisePanel({ we, ex: exStored, sets, isLast, onNext, onFinish, onEdi
               <span className="set-n">{s ? (SET_TYPE_LABEL[s.set_type] || i + 1) : i + 1}</span>
               <span className="muted">{last === undefined ? '…' : fmtSet(ex, lt)}</span>
               {s ? (
-                <button type="button" className="link-btn" onClick={() => onEdit(s)}>{fmtSet(ex, s)} ✓</button>
+                <button type="button" className="link-btn" onClick={() => onEdit(s)}>{s.exercise_id !== ex.id && exMap[s.exercise_id] ? `${exMap[s.exercise_id].name}: ` : ''}{fmtSet(exMap[s.exercise_id] || ex, s)} ✓</button>
               ) : (
                 <span className="muted">{i === current ? 'now' : ''}</span>
               )}
@@ -164,9 +194,11 @@ function ExercisePanel({ we, ex: exStored, sets, isLast, onNext, onFinish, onEdi
           </label>
         ) : null}
         {current != null && last !== undefined ? (
-          <Entry key={current} we={we} ex={ex} index={current} last={last} today={logged} />
+          <Entry key={current} we={we} ex={ex} index={current} last={last} today={logged}
+            restBar={<RestBar workout={workout} nextLabel={`set ${current + 1}`} />} />
         ) : null}
       </section>
+      {current == null ? <RestBar workout={workout} nextLabel="next exercise" /> : null}
       {current == null ? (
         isLast ? (
           <button type="button" className="btn light big-btn" onClick={onFinish}>Finish workout</button>
@@ -178,7 +210,7 @@ function ExercisePanel({ we, ex: exStored, sets, isLast, onNext, onFinish, onEdi
   )
 }
 
-function Entry({ we, ex, index, last, today }) {
+function Entry({ we, ex, index, last, today, restBar }) {
   const start = prefill(ex, we, index, last, today)
   const [kg, setKg] = useState(start.kg)
   const [reps, setReps] = useState(start.reps)
@@ -187,6 +219,7 @@ function Entry({ we, ex, index, last, today }) {
   const [showRpe, setShowRpe] = useState(false)
   const [step, setStep] = useState(2.5)
   const [busy, setBusy] = useState(false)
+  const [pad, openPad] = useNumPad()
   useEffect(() => { weightStep(ex).then(setStep) }, [ex])
 
   const perSide = ex.per_side ? ' / side' : ''
@@ -196,6 +229,7 @@ function Entry({ we, ex, index, last, today }) {
 
   async function log() {
     setBusy(true)
+    unlockAudio()
     await logSet(we, index, { kg: ex.timed ? 0 : kg, reps, set_type: type, rpe })
   }
 
@@ -214,7 +248,7 @@ function Entry({ we, ex, index, last, today }) {
             plusLabel="More weight"
             onMinus={() => setKg(Math.max(0, round2((kg || 0) - step)))}
             onPlus={() => setKg(round2((kg || 0) + step))}
-            onTap={() => { const n = askNumber('Weight in kg', kg); if (n != null) setKg(n) }}
+            onTap={() => openPad('Weight in kg', kg, (n) => setKg(n))}
           />
         ) : null}
         <Stepper
@@ -224,7 +258,7 @@ function Entry({ we, ex, index, last, today }) {
           plusLabel="More"
           onMinus={() => setReps(Math.max(1, reps - repsStep(ex)))}
           onPlus={() => setReps(reps + repsStep(ex))}
-          onTap={() => { const n = askNumber(repsUnit(ex), reps); if (n != null) setReps(Math.round(n)) }}
+          onTap={() => openPad(repsUnit(ex), reps, (n) => setReps(Math.round(n)))}
         />
       </div>
       {showRpe ? (
@@ -236,14 +270,17 @@ function Entry({ we, ex, index, last, today }) {
       ) : (
         <button type="button" className="link-btn" onClick={() => setShowRpe(true)}>RPE</button>
       )}
+      {restBar}
       <button type="button" className="btn accent big-btn" disabled={!canLog} onClick={log}>
         Log set {index + 1}{kg != null && !ex.timed ? ` · ${fmtWeight(ex, kg)} × ${reps}` : ex.timed ? ` · ${reps} ${repsUnit(ex)}` : ''}
       </button>
+      {pad}
     </div>
   )
 }
 
 function EditSet({ set, ex, onClose }) {
+  const [pad, openPad] = useNumPad()
   const [kg, setKg] = useState(set.kg)
   const [reps, setReps] = useState(set.reps)
   const [type, setType] = useState(set.set_type)
@@ -265,11 +302,11 @@ function EditSet({ set, ex, onClose }) {
         {!ex.timed ? (
           <Stepper wide value={fmtWeight(ex, kg)} minusLabel="Less weight" plusLabel="More weight"
             onMinus={() => setKg(Math.max(0, round2(kg - step)))} onPlus={() => setKg(round2(kg + step))}
-            onTap={() => { const n = askNumber('Weight in kg', kg); if (n != null) setKg(n) }} />
+            onTap={() => openPad('Weight in kg', kg, (n) => setKg(n))} />
         ) : null}
         <Stepper value={reps} sub={repsUnit(ex)} minusLabel="Fewer" plusLabel="More"
           onMinus={() => setReps(Math.max(1, reps - repsStep(ex)))} onPlus={() => setReps(reps + repsStep(ex))}
-          onTap={() => { const n = askNumber(repsUnit(ex), reps); if (n != null) setReps(Math.round(n)) }} />
+          onTap={() => openPad(repsUnit(ex), reps, (n) => setReps(Math.round(n)))} />
       </div>
       <div className="rpe-row" role="group" aria-label="Set type">
         {SET_TYPES.map((t) => (
@@ -283,6 +320,7 @@ function EditSet({ set, ex, onClose }) {
       </div>
       <button type="button" className="btn accent full" onClick={save}>Save</button>
       <button type="button" className="btn danger full" onClick={del}>Delete set</button>
+      {pad}
     </Sheet>
   )
 }
@@ -291,6 +329,7 @@ function WarmupCard({ workout, onStay, onDone }) {
   const unit = useLiveQuery(() => db.settings.get('speedUnit'), [])?.value || 'kmh'
   const w = workout.warmup || { status: 'pending' }
   const save = (patch) => db.workouts.update(workout.id, { warmup: { ...w, ...patch }, updated_at: now() })
+  const [pad, openPad] = useNumPad()
 
   async function did() {
     const prev = await lastWarmup(workout.id)
@@ -321,13 +360,13 @@ function WarmupCard({ workout, onStay, onDone }) {
       <div className="warm-grid">
         <Stepper value={w.minutes} sub="min" minusLabel="Fewer minutes" plusLabel="More minutes"
           onMinus={() => save({ minutes: Math.max(1, w.minutes - 1) })} onPlus={() => save({ minutes: w.minutes + 1 })}
-          onTap={() => { const n = askNumber('Minutes', w.minutes); if (n != null) save({ minutes: Math.round(n) }) }} />
+          onTap={() => openPad('Minutes', w.minutes, (n) => save({ minutes: Math.round(n) }))} />
         <Stepper value={`${fmtNum(w.incline_pct)} %`} sub="incline" minusLabel="Less incline" plusLabel="More incline"
           onMinus={() => save({ incline_pct: Math.max(0, round2(w.incline_pct - 0.5)) })} onPlus={() => save({ incline_pct: round2(w.incline_pct + 0.5) })}
-          onTap={() => { const n = askNumber('Incline %', w.incline_pct); if (n != null) save({ incline_pct: n }) }} />
+          onTap={() => openPad('Incline %', w.incline_pct, (n) => save({ incline_pct: n }))} />
         <Stepper value={fmtNum(speedShown)} sub={unit === 'mph' ? 'mph' : 'km/h'} minusLabel="Slower" plusLabel="Faster"
           onMinus={() => setSpeed(Math.max(0, round2(speedShown - 0.1)))} onPlus={() => setSpeed(round2(speedShown + 0.1))}
-          onTap={() => { const n = askNumber(unit === 'mph' ? 'Speed (mph)' : 'Speed (km/h)', speedShown); if (n != null) setSpeed(n) }} />
+          onTap={() => openPad(unit === 'mph' ? 'Speed (mph)' : 'Speed (km/h)', speedShown, (n) => setSpeed(n))} />
       </div>
       <div className="row-gap">
         <div className="seg" role="group" aria-label="Speed unit">
@@ -336,11 +375,12 @@ function WarmupCard({ workout, onStay, onDone }) {
         </div>
         <button type="button" className="btn ghost grow" onClick={onDone}>Done</button>
       </div>
+      {pad}
     </section>
   )
 }
 
-function AddExercise({ exercises, onPick, onClose }) {
+function AddExercise({ exercises, onPick, onClose, title }) {
   const [q, setQ] = useState('')
   const nq = normalize(q)
   const hits = exercises
@@ -349,7 +389,7 @@ function AddExercise({ exercises, onPick, onClose }) {
     .sort((a, b) => a.name.localeCompare(b.name, 'hu'))
     .slice(0, 30)
   return (
-    <Sheet title="Add exercise" onClose={onClose}>
+    <Sheet title={title || 'Add exercise'} onClose={onClose}>
       <label className="search">
         <span className="sr">Search exercises</span>
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: name, English or your own name" />

@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { db, syncSeed, requestPersistence } from './db'
 import Start from './Start'
 import Workout from './Workout'
+import Settings from './Settings'
 
 const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString()
 
 export default function App() {
   const [ready, setReady] = useState(false)
   const [workoutId, setWorkoutId] = useState(null)
+  const [settings, setSettings] = useState(false)
 
   useEffect(() => {
     ;(async () => {
@@ -21,9 +23,7 @@ export default function App() {
   }, [])
 
   if (!ready) return <main className="screen"><p className="muted">Loading…</p></main>
-  return workoutId ? (
-    <Workout workoutId={workoutId} onExit={() => setWorkoutId(null)} />
-  ) : (
-    <Start onOpen={setWorkoutId} />
-  )
+  if (workoutId) return <Workout workoutId={workoutId} onExit={() => setWorkoutId(null)} />
+  if (settings) return <Settings onBack={() => setSettings(false)} />
+  return <Start onOpen={setWorkoutId} onSettings={() => setSettings(true)} />
 }

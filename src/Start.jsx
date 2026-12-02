@@ -4,7 +4,7 @@ import { WEEKDAYS, startWorkout, finishWorkout } from './logic'
 
 const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString()
 
-export default function Start({ onOpen }) {
+export default function Start({ onOpen, onSettings }) {
   const routines = useLiveQuery(() => db.routines.orderBy('order').toArray(), [], [])
   const exercises = useLiveQuery(() => db.exercises.toArray(), [], [])
   const open = useLiveQuery(() => db.workouts.filter((w) => !w.ended).first(), [])
@@ -41,7 +41,10 @@ export default function Start({ onOpen }) {
         </div>
       ) : null}
       <header className="page-head">
-        <h1>Start a workout</h1>
+        <div className="w-head">
+          <h1>Start a workout</h1>
+          <button type="button" className="btn ghost small-btn" aria-label="Settings" onClick={onSettings}>⚙</button>
+        </div>
         <p className="muted">4-day split · 2 working sets per exercise</p>
       </header>
       <section className="list">
@@ -53,7 +56,7 @@ export default function Start({ onOpen }) {
                 {r.weekday === today ? 'Today' : r.weekday.slice(0, 3)}
               </span>
             </span>
-            <span className="muted small">{r.exercises.map((x) => names[x.exercise]).join(' · ')}</span>
+            <span className="muted small">{r.exercises.map((x) => names[(r.swaps || {})[x.exercise] || x.exercise]).join(' · ')}</span>
           </button>
         ))}
       </section>

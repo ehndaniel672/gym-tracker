@@ -23,7 +23,7 @@ db.version(2).stores({
 const now = () => new Date().toISOString()
 export const uid = () => crypto.randomUUID()
 
-const DEFAULT_SETTINGS = { units: 'kg', plateIncrement: 2.5, dumbbellIncrement: 1, defaultRestSec: 120, speedUnit: 'kmh' }
+const DEFAULT_SETTINGS = { units: 'kg', plateIncrement: 2.5, dumbbellIncrement: 1, defaultRestSec: 120, speedUnit: 'kmh', warmupCard: true }
 
 // Loads the preloaded exercise list and routines on first open, and refreshes them when the seed file changes
 // (names, alternatives), keeping anything set on the phone (lb switch, archived).
@@ -46,7 +46,7 @@ export async function syncSeed() {
     )
     const oldRoutines = new Map((await db.routines.toArray()).map((r) => [r.name, r]))
     await db.routines.bulkPut(
-      seed.routines.map((r, i) => ({ ...r, id: oldRoutines.get(r.name)?.id || uid(), order: i, updated_at: now() })),
+      seed.routines.map((r, i) => ({ ...r, id: oldRoutines.get(r.name)?.id || uid(), swaps: oldRoutines.get(r.name)?.swaps || {}, order: i, updated_at: now() })),
     )
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
       if (!(await db.settings.get(key))) await db.settings.put({ key, value })

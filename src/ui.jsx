@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 export function Stepper({ value, sub, onMinus, onPlus, onTap, minusLabel, plusLabel, wide }) {
   return (
     <div className={'stepper' + (wide ? ' wide' : '')}>
@@ -31,10 +33,36 @@ export function ExName({ ex, big }) {
   )
 }
 
-// Asks for an exact number with the numeric keypad; returns null when cancelled or invalid.
-export function askNumber(label, current) {
-  const raw = window.prompt(label, current == null ? '' : String(current))
-  if (raw == null) return null
-  const n = Number(String(raw).replace(',', '.'))
-  return Number.isFinite(n) && n >= 0 ? n : null
+// In-app number pad (week 3): replaces the browser pop-up for exact values.
+export function useNumPad() {
+  const [req, setReq] = useState(null)
+  const open = (label, value, onOk) => setReq({ label, value: value == null ? '' : String(value), onOk })
+  const pad = req ? <NumPad {...req} onClose={() => setReq(null)} /> : null
+  return [pad, open]
+}
+
+function NumPad({ label, value, onOk, onClose }) {
+  const [text, setText] = useState(value)
+  const press = (k) => {
+    if (k === '⌫') return setText(text.slice(0, -1))
+    if (k === '.' && text.includes('.')) return
+    if (text.length >= 6) return
+    setText(text === '0' && k !== '.' ? k : text + k)
+  }
+  const n = Number(text)
+  const ok = text !== '' && Number.isFinite(n)
+  return (
+    <Sheet title={label} onClose={onClose}>
+      <div className="pad-display" aria-live="polite">{text || '0'}</div>
+      <div className="pad-grid">
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => (
+          <button type="button" key={k} className="pad-key" onClick={() => press(k)} aria-label={k === '⌫' ? 'Delete' : k}>{k}</button>
+        ))}
+      </div>
+      <div className="row-gap">
+        <button type="button" className="btn ghost grow" onClick={onClose}>Cancel</button>
+        <button type="button" className="btn accent grow" disabled={!ok} onClick={() => { onOk(n); onClose() }}>OK</button>
+      </div>
+    </Sheet>
+  )
 }
