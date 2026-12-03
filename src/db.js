@@ -33,7 +33,7 @@ export async function syncSeed() {
     if (ver && ver.value === seed.version) return
     const existing = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
     await db.exercises.bulkPut(
-      seed.exercises.map((e) => {
+      seed.exercises.filter((e) => !existing.get(e.id)?.edited).map((e) => {
         const old = existing.get(e.id)
         return {
           ...e,
@@ -44,9 +44,11 @@ export async function syncSeed() {
         }
       }),
     )
-    const oldRoutines = new Map((await db.routines.toArray()).map((r) => [r.name, r]))
+    const oldRoutines = new Map((await db.routines.toArray()).map((r) => [r.seed_name || r.name, r]))
+    const deleted = (await db.settings.get('deletedSeedRoutines'))?.value || []
     await db.routines.bulkPut(
-      seed.routines.map((r, i) => ({ ...r, id: oldRoutines.get(r.name)?.id || uid(), swaps: oldRoutines.get(r.name)?.swaps || {}, order: i, updated_at: now() })),
+      seed.routines.filter((r) => !deleted.includes(r.name) && !oldRoutines.get(r.name)?.edited).map((r, i) => ({
+        seed_name: r.name, ...r, id: oldRoutines.get(r.name)?.id || uid(), swaps: oldRoutines.get(r.name)?.swaps || {}, order: oldRoutines.get(r.name)?.order ?? seed.routines.indexOf(r), updated_at: now() })),
     )
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
       if (!(await db.settings.get(key))) await db.settings.put({ key, value })

@@ -52,8 +52,8 @@ export default function Start({ onOpen, onSettings }) {
           <button type="button" key={r.id} className="card" onClick={() => begin(r)} disabled={!!open}>
             <span className="row">
               <strong>{r.name}</strong>
-              <span className={r.weekday === today ? 'accent' : 'muted'}>
-                {r.weekday === today ? 'Today' : r.weekday.slice(0, 3)}
+              <span className={r.weekday && r.weekday === today ? 'accent' : 'muted'}>
+                {r.weekday === today ? 'Today' : r.weekday ? r.weekday.slice(0, 3) : 'Any day'}
               </span>
             </span>
             <span className="muted small">{r.exercises.map((x) => names[(r.swaps || {})[x.exercise] || x.exercise]).join(' · ')}</span>

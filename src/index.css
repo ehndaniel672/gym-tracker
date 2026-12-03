@@ -92,3 +92,15 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
 .setting-label { font-size: 15px; }
 .setting .seg button { min-height: 44px; padding: 0 12px; }
+
+.section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #9AA1AC; margin: 8px 4px 0; }
+.warn { color: #FFB86B; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.field input { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #3A3F48; background: #0F1115; color: #F2F3F5; font-size: 16px; }
+.chip.half { border-color: #C6F432; color: #C6F432; }
+.list-row.dim { opacity: 0.6; }
+.routine-row { padding: 6px 6px 6px 12px; }
+.grow-btn { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: none; border: 0; padding: 6px 0; text-align: left; }
+.arrows { display: flex; gap: 2px; flex: none; }
+.arrows .x-btn { min-width: 40px; min-height: 44px; }
+.arrows .x-btn:disabled { opacity: 0.25; }
