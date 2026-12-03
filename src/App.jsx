@@ -5,6 +5,7 @@ import Workout from './Workout'
 import Settings from './Settings'
 import History from './History'
 import { Sheet } from './ui'
+import LiveBar from './LiveBar'
 
 const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString()
 const TABS = [['start', 'Workout'], ['history', 'History'], ['settings', 'Settings']]
@@ -14,6 +15,8 @@ export default function App() {
   const [workoutId, setWorkoutId] = useState(null)
   const [tab, setTab] = useState('start')
   const [summary, setSummary] = useState(null)
+  const [minimized, setMinimized] = useState(false)
+  const open = (id) => { setWorkoutId(id); setMinimized(false) }
 
   useEffect(() => {
     ;(async () => {
@@ -27,13 +30,17 @@ export default function App() {
   }, [])
 
   if (!ready) return <main className="screen"><p className="muted">Loading…</p></main>
-  if (workoutId) {
-    return <Workout workoutId={workoutId} onExit={(s) => { setWorkoutId(null); setTab('start'); setSummary(s || null) }} />
+  if (workoutId && !minimized) {
+    return (
+      <Workout workoutId={workoutId} onMinimize={() => setMinimized(true)}
+        onExit={(s) => { setWorkoutId(null); setMinimized(false); setTab('start'); setSummary(s || null) }} />
+    )
   }
   return (
     <>
-      {tab === 'start' ? <Start onOpen={setWorkoutId} /> : null}
-      {tab === 'history' ? <History onContinue={setWorkoutId} /> : null}
+      {workoutId ? <LiveBar workoutId={workoutId} onOpen={() => setMinimized(false)} /> : null}
+      {tab === 'start' ? <Start onOpen={open} /> : null}
+      {tab === 'history' ? <History onContinue={open} /> : null}
       {tab === 'settings' ? <Settings onBack={() => setTab('start')} /> : null}
       <nav className="tabbar" aria-label="Main">
         {TABS.map(([k, label]) => (

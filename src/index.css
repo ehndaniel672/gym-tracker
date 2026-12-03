@@ -122,3 +122,14 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .dot { margin-right: 6px; vertical-align: middle; }
 .hist-row { align-items: center; }
 .detail-set { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; min-height: 40px; border: 0; background: transparent; text-align: left; font-size: 15px; padding: 2px 0; }
+
+.back-btn { font-size: 22px; padding: 0 14px; }
+.grow-title { flex: 1; min-width: 0; }
+.live-bar { position: sticky; top: calc(env(safe-area-inset-top) + 6px); z-index: 6; display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); max-width: 456px; margin: calc(env(safe-area-inset-top) + 6px) auto -6px; padding: 8px 10px 8px 14px; border-radius: 24px; border: 0; background: #000; color: #F2F3F5; text-align: left; box-shadow: 0 0 0 1px #2C3038; min-height: 52px; }
+.live-dot { width: 10px; height: 10px; border-radius: 5px; background: #C6F432; flex: none; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.live-main { flex: 1; min-width: 0; font-size: 14px; display: flex; flex-direction: column; }
+.live-sub { font-size: 12px; color: #9AA1AC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-rest { flex: none; padding: 6px 10px; border-radius: 14px; background: #23272F; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+.live-rest.go { background: #C6F432; color: #0F1115; }
+.live-time { font-variant-numeric: tabular-nums; }

@@ -12,7 +12,7 @@ import { prsForExercise, prText, prsForWorkout } from './prs'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
-export default function Workout({ workoutId, onExit }) {
+export default function Workout({ workoutId, onExit, onMinimize }) {
   const workout = useLiveQuery(() => db.workouts.get(workoutId), [workoutId])
   const wes = useLiveQuery(() => db.workoutExercises.where('workout_id').equals(workoutId).sortBy('order'), [workoutId], [])
   const exList = useLiveQuery(() => db.exercises.toArray(), [], [])
@@ -45,7 +45,8 @@ export default function Workout({ workoutId, onExit }) {
   return (
     <main className="screen workout">
       <header className="w-head">
-        <div>
+        <button type="button" className="btn ghost small-btn back-btn" aria-label="Back to menu (workout keeps running)" onClick={onMinimize}>‹</button>
+        <div className="grow-title">
           <div className="w-title">{workout.name}</div>
           <div className="muted small">
             {wes.length ? `Exercise ${idx + 1} of ${wes.length}` : 'No exercises yet'} · {allSets.length} sets logged

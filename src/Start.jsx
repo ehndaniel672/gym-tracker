@@ -26,7 +26,7 @@ export default function Start({ onOpen, onSettings }) {
 
   return (
     <main className="screen with-tabs">
-      {open ? (
+      {open && !sameDay(open.started) ? (
         <div className="continue-bar">
           <span>
             <strong>{open.name}</strong> in progress
