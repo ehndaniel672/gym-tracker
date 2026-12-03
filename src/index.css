@@ -151,3 +151,15 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .with-tabs:has(.above-tabs) { padding-bottom: calc(env(safe-area-inset-bottom) + 57px); }
 .tabbed .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
 .tabbed .screen:has(.above-tabs) { padding-bottom: calc(env(safe-area-inset-bottom) + 57px); }
+
+.visual-strip { display: flex; gap: 10px; height: 120px; border: 0; padding: 0; background: transparent; width: 100%; }
+.vs-anim { flex: 1; min-width: 0; background: #23272F; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.vs-map { width: 112px; flex: none; background: #23272F; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.musclemap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.map-label { font-size: 11px; color: #9AA1AC; max-width: 104px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-row { justify-content: flex-start; gap: 12px; }
+.thumb { width: 56px; height: 46px; flex: none; background: #23272F; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.reminder { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: #3A2A14; border: 1px solid #FFB86B; }
+.reminder .row-gap .btn { flex: 1; }
+.anim-pick { display: flex; gap: 10px; align-items: center; }
+.anim-pick select { flex: 1; min-height: 48px; border-radius: 12px; border: 1px solid #3A3F48; background: #0F1115; color: #F2F3F5; font-size: 16px; padding: 0 12px; }

@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { WEEKDAYS, startWorkout, finishWorkout, lastTimeSets, fmtSet, restSeconds } from './logic'
 import { ExName } from './ui'
+import { Figure } from './Visual'
+import { BackupReminder } from './Reminder'
 
 const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString()
 
@@ -49,6 +51,7 @@ export default function Start({ onOpen, onSettings }) {
           </span>
         </div>
       ) : null}
+      <BackupReminder />
       <header className="page-head">
         <h1>Start a workout</h1>
         <p className="muted">4-day split · 2 working sets per exercise</p>
@@ -113,6 +116,7 @@ function Preview({ routine, onBack, onStart, today }) {
           {!exList ? <p className="muted">Loading…</p> : null}
           {rows.map(({ x, ex, orig, last }, i) => ex ? (
             <div key={i} className="list-row preview-row">
+              <span className="thumb"><Figure ex={ex} width={52} height={40} label={false} /></span>
               <span className="exname">
                 <ExName ex={ex} />
                 {orig ? <span className="accent small">Swapped in for {orig.name}</span> : null}

@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, now, uid } from './db'
 import { normalize, fmtNum } from './logic'
 import { ExName, Sheet, useNumPad } from './ui'
+import { PATTERN_LABEL, animFor } from './anim'
+import { Figure } from './Visual'
 
 export const MUSCLES = ['chest', 'back', 'shoulders', 'rear delts', 'biceps', 'triceps', 'forearms', 'abs', 'obliques', 'quads', 'hamstrings', 'glutes', 'calves', 'cardio']
 const EQUIPMENT = ['barbell', 'dumbbell', 'EZ bar', 'cable', 'machine', 'plate-loaded machine', 'bodyweight', 'treadmill', 'other']
@@ -56,7 +58,7 @@ function ExerciseEditor({ ex, onClose }) {
     name: ex.name || '', name_en: ex.name_en || '', my_name: ex.my_name || '',
     muscles_primary: ex.muscles_primary || [], muscles_secondary: ex.muscles_secondary || [],
     equipment: ex.equipment || 'machine', per_side: !!ex.per_side, show_lbs: !!ex.show_lbs,
-    start_kg: ex.start_kg ?? null, timed: ex.timed || null,
+    start_kg: ex.start_kg ?? null, timed: ex.timed || null, anim: ex.id ? animFor(ex) : 'stand',
   })
   const [pad, openPad] = useNumPad()
   const set = (k, v) => setF({ ...f, [k]: v })
@@ -104,6 +106,15 @@ function ExerciseEditor({ ex, onClose }) {
           {[[null, 'No'], ['sec', 'Seconds'], ['min', 'Minutes']].map(([v, l]) => (
             <button type="button" key={l} className={f.timed === v ? 'on' : ''} onClick={() => set('timed', v)}>{l}</button>
           ))}
+        </div>
+      </div>
+      <div className="field">
+        <span>Animation</span>
+        <div className="anim-pick">
+          <span className="thumb"><Figure ex={{ ...ex, ...f }} width={52} height={40} label={false} /></span>
+          <select value={f.anim} onChange={(ev) => set('anim', ev.target.value)} aria-label="Animation">
+            {Object.entries(PATTERN_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
         </div>
       </div>
       <div className="setting">

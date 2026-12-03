@@ -10,6 +10,7 @@ import { Stepper, Sheet, ExName, useNumPad } from './ui'
 import { RestBar, unlockAudio, useWakeLock } from './Rest'
 import { prsForExercise, prText, prsForWorkout } from './prs'
 import { ExerciseProgress } from './Progress'
+import { Figure, MuscleMap } from './Visual'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
@@ -182,6 +183,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, onProgress, we, ex: e
           </span>
         </div>
         {original ? <span className="accent small">Swapped in for {original.name}</span> : null}
+        <VisualStrip ex={ex} />
         <div className="set-grid set-head muted small">
           <span>Set</span><span>Last time</span><span>Today</span><span></span>
         </div>
@@ -424,5 +426,20 @@ function AddExercise({ exercises, onPick, onClose, title }) {
         {!hits.length ? <p className="muted">No match.</p> : null}
       </div>
     </Sheet>
+  )
+}
+
+// Animation + muscle map strip (F21, F22); tapping it hides it for every exercise.
+function VisualStrip({ ex }) {
+  const setting = useLiveQuery(() => db.settings.get('showAnimation'), [])
+  const show = setting === undefined || setting?.value !== false
+  if (!show) {
+    return <button type="button" className="link-btn" onClick={() => setSetting('showAnimation', true)}>Show animation</button>
+  }
+  return (
+    <button type="button" className="visual-strip" onClick={() => setSetting('showAnimation', false)} aria-label="Hide animation">
+      <span className="vs-anim"><Figure ex={ex} width={150} height={104} /></span>
+      <span className="vs-map"><MuscleMap ex={ex} /></span>
+    </button>
   )
 }
