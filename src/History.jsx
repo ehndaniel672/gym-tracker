@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { fmtSet } from './logic'
@@ -32,6 +32,7 @@ export default function History({ onContinue }) {
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [day, setDay] = useState(null)
   const [open, setOpen] = useState(null)
+  useEffect(() => { window.scrollTo(0, 0) }, [open])
 
   const color = (w) => {
     const i = routines.findIndex((r) => r.id === w.routine_id)

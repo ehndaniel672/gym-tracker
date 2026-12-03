@@ -1,6 +1,6 @@
 :root { color-scheme: dark; font-family: Inter, -apple-system, system-ui, sans-serif; background: #0F1115; color: #F2F3F5; -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
-body { margin: 0; }
+html, body { margin: 0; background: #0F1115; overscroll-behavior-y: none; }
 button { font: inherit; color: inherit; }
 button:disabled { opacity: 0.45; }
 .screen { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px); display: flex; flex-direction: column; gap: 12px; }
@@ -105,7 +105,7 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .arrows .x-btn { min-width: 40px; min-height: 44px; }
 .arrows .x-btn:disabled { opacity: 0.25; }
 
-.with-tabs { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
+.with-tabs { min-height: 100dvh; padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #12151A; border-top: 1px solid #23272F; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
 .tabbar button { min-height: 56px; border: 0; background: transparent; color: #9AA1AC; font-size: 13px; font-weight: 600; }
 .tabbar button.on { color: #C6F432; }
@@ -144,3 +144,10 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 
 .preview-row { padding: 10px 14px; }
 .grow-space { flex: 1; min-height: 8px; }
+
+.screen { min-height: 100dvh; }
+.bottom-action { position: sticky; bottom: 0; margin: 0 -16px calc(-1 * (env(safe-area-inset-bottom) + 24px)); padding: 12px 16px calc(env(safe-area-inset-bottom) + 16px); background: linear-gradient(to bottom, rgba(15,17,21,0), #0F1115 28%); z-index: 4; }
+.bottom-action.above-tabs { bottom: calc(env(safe-area-inset-bottom) + 57px); margin: 0 -16px; padding: 12px 16px; }
+.with-tabs:has(.above-tabs) { padding-bottom: calc(env(safe-area-inset-bottom) + 57px); }
+.tabbed .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
+.tabbed .screen:has(.above-tabs) { padding-bottom: calc(env(safe-area-inset-bottom) + 57px); }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { WEEKDAYS, startWorkout, finishWorkout, lastTimeSets, fmtSet, restSeconds } from './logic'
@@ -22,6 +22,7 @@ export default function Start({ onOpen, onSettings }) {
   const today = WEEKDAYS[new Date().getDay()]
 
   const [preview, setPreview] = useState(undefined) // undefined = none, null = empty workout, routine object
+  useEffect(() => { window.scrollTo(0, 0) }, [preview])
 
   async function begin(routine) {
     if (open) return onOpen(open.id)
@@ -93,7 +94,7 @@ function Preview({ routine, onBack, onStart, today }) {
   const fmtRest = (v) => { const r = restSeconds(v, 120); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}` }
 
   return (
-    <main className="screen">
+    <main className="screen with-tabs">
       <header className="w-head">
         <div>
           <h1>{routine ? routine.name : 'Empty workout'}</h1>
@@ -117,7 +118,9 @@ function Preview({ routine, onBack, onStart, today }) {
         </section>
       ) : null}
       <div className="grow-space" />
-      <button type="button" className="btn accent big-btn" onClick={onStart}>Start workout</button>
+      <div className="bottom-action above-tabs">
+        <button type="button" className="btn accent big-btn" onClick={onStart}>Start workout</button>
+      </div>
     </main>
   )
 }

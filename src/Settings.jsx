@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, setSetting } from './db'
 import { Stepper, Sheet } from './ui'
@@ -27,6 +27,7 @@ function Choice({ label, value, options, onPick, fmt }) {
 // Settings (F1): saved at once, applied from the next set.
 export default function Settings({ onBack }) {
   const [view, setView] = useState('main')
+  useEffect(() => { window.scrollTo(0, 0) }, [view])
   if (view === 'exercises') return <Exercises onBack={() => setView('main')} />
   if (view === 'routines') return <Routines onBack={() => setView('main')} />
   return <SettingsMain onBack={onBack} onOpen={setView} />

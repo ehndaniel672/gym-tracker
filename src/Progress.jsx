@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { fmtNum, fmtSet, kgToLb, normalize } from './logic'
@@ -17,6 +17,7 @@ const r1 = (n) => fmtNum(Math.round(n * 10) / 10)
 export default function Progress() {
   const [open, setOpen] = useState(null)
   const [workout, setWorkout] = useState(null)
+  useEffect(() => { window.scrollTo(0, 0) }, [open, workout])
   const [q, setQ] = useState('')
   const exs = useLiveQuery(() => db.exercises.toArray(), [], [])
   const data = useLiveQuery(() => progressOverview(), [], {})

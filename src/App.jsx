@@ -18,6 +18,8 @@ export default function App() {
   const [summary, setSummary] = useState(null)
   const [minimized, setMinimized] = useState(false)
   const open = (id) => { setWorkoutId(id); setMinimized(false) }
+  // Every screen change starts at the top, so a long page's scroll never carries over (found 3 Dec).
+  useEffect(() => { window.scrollTo(0, 0) }, [tab, workoutId, minimized])
 
   useEffect(() => {
     ;(async () => {
@@ -38,7 +40,7 @@ export default function App() {
     )
   }
   return (
-    <>
+    <div className="tabbed">
       {workoutId ? <LiveBar workoutId={workoutId} onOpen={() => setMinimized(false)} /> : null}
       {tab === 'start' ? <Start onOpen={open} /> : null}
       {tab === 'history' ? <History onContinue={open} /> : null}
@@ -54,6 +56,6 @@ export default function App() {
           <button type="button" className="btn accent full" onClick={() => setSummary(null)}>OK</button>
         </Sheet>
       ) : null}
-    </>
+    </div>
   )
 }
