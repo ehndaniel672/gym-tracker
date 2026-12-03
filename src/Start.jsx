@@ -76,16 +76,20 @@ export default function Start({ onOpen, onSettings }) {
 
 // Preview before starting (found while testing, 3 Dec): nothing starts until "Start workout".
 function Preview({ routine, onBack, onStart, today }) {
-  const rows = useLiveQuery(async () => {
-    if (!routine) return []
-    const out = []
-    for (const x of routine.exercises) {
-      const id = (routine.swaps || {})[x.exercise] || x.exercise
-      const [ex, orig, last] = await Promise.all([db.exercises.get(id), id !== x.exercise ? db.exercises.get(x.exercise) : null, lastTimeSets(id, null)])
-      out.push({ x, ex, orig, last })
-    }
-    return out
-  }, [routine], [])
+  // Names come straight from the exercise list so the rows show at once; "last time" fills in after (bug 3 Dec).
+  const exList = useLiveQuery(() => db.exercises.toArray(), [], null)
+  const exMap = exList ? Object.fromEntries(exList.map((e) => [e.id, e])) : {}
+  const items = routine ? routine.exercises.map((x) => {
+    const id = (routine.swaps || {})[x.exercise] || x.exercise
+    return { x, id, ex: exMap[id], orig: id !== x.exercise ? exMap[x.exercise] : null }
+  }) : []
+  const lastMap = useLiveQuery(async () => {
+    if (!routine) return {}
+    const ids = [...new Set(routine.exercises.map((x) => (routine.swaps || {})[x.exercise] || x.exercise))]
+    const lasts = await Promise.all(ids.map((id) => lastTimeSets(id, null)))
+    return Object.fromEntries(ids.map((id, k) => [id, lasts[k]]))
+  }, [routine], {})
+  const rows = items.map((r) => ({ ...r, last: lastMap[r.id] }))
   const warm = useLiveQuery(() => db.settings.get('warmupCard'), [])
   const sets = routine ? routine.exercises.reduce((a, x) => a + (x.sets || 0), 0) : 0
   const mins = routine
@@ -106,6 +110,7 @@ function Preview({ routine, onBack, onStart, today }) {
       </header>
       {routine ? (
         <section className="scroll">
+          {!exList ? <p className="muted">Loading…</p> : null}
           {rows.map(({ x, ex, orig, last }, i) => ex ? (
             <div key={i} className="list-row preview-row">
               <span className="exname">
