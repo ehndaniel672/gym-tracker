@@ -104,7 +104,7 @@ function PrCount({ workoutId }) {
   return n ? <span className="pr-chip">{n} PR</span> : <span />
 }
 
-function WorkoutDetail({ workoutId, onBack }) {
+export function WorkoutDetail({ workoutId, onBack }) {
   const w = useLiveQuery(() => db.workouts.get(workoutId), [workoutId])
   const wes = useLiveQuery(() => db.workoutExercises.where('workout_id').equals(workoutId).sortBy('order'), [workoutId], [])
   const sets = useLiveQuery(() => db.sets.where('workout_id').equals(workoutId).toArray(), [workoutId], [])

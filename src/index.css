@@ -106,7 +106,7 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .arrows .x-btn:disabled { opacity: 0.25; }
 
 .with-tabs { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #12151A; border-top: 1px solid #23272F; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #12151A; border-top: 1px solid #23272F; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
 .tabbar button { min-height: 56px; border: 0; background: transparent; color: #9AA1AC; font-size: 13px; font-weight: 600; }
 .tabbar button.on { color: #C6F432; }
 .pr-banner { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 14px; border: 0; border-radius: 14px; background: #C6F432; color: #0F1115; font-size: 14px; font-weight: 600; min-height: 44px; }
@@ -133,3 +133,11 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .live-rest { flex: none; padding: 6px 10px; border-radius: 14px; background: #23272F; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
 .live-rest.go { background: #C6F432; color: #0F1115; }
 .live-time { font-variant-numeric: tabular-nums; }
+
+.name-btn { background: none; border: 0; padding: 0; text-align: left; min-width: 0; }
+.wide-seg { width: 100%; }
+.wide-seg button { flex: 1; min-height: 44px; padding: 0 6px; font-size: 13px; }
+.big-value { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart { width: 100%; height: auto; display: block; }
+.chart-empty { height: 120px; display: flex; align-items: center; justify-content: center; }
+.chart-tip { margin: 0; padding: 6px 10px; border-radius: 10px; background: #23272F; }

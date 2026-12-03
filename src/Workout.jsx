@@ -9,6 +9,7 @@ import {
 import { Stepper, Sheet, ExName, useNumPad } from './ui'
 import { RestBar, unlockAudio, useWakeLock } from './Rest'
 import { prsForExercise, prText, prsForWorkout } from './prs'
+import { ExerciseProgress } from './Progress'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
@@ -19,6 +20,7 @@ export default function Workout({ workoutId, onExit, onMinimize }) {
   const allSets = useLiveQuery(() => db.sets.where('workout_id').equals(workoutId).toArray(), [workoutId], [])
   const [sheet, setSheet] = useState(null) // 'list' | 'add' | 'finish' | {edit: set}
   const [warmupOpen, setWarmupOpen] = useState(false)
+  const [progressFor, setProgressFor] = useState(null)
   const exMap = useMemo(() => Object.fromEntries(exList.map((e) => [e.id, e])), [exList])
   const warmupSetting = useLiveQuery(() => db.settings.get('warmupCard'), [])
   useWakeLock()
@@ -42,6 +44,7 @@ export default function Workout({ workoutId, onExit, onMinimize }) {
     else finish()
   }
 
+  if (progressFor) return <ExerciseProgress exerciseId={progressFor} onBack={() => setProgressFor(null)} />
   return (
     <main className="screen workout">
       <header className="w-head">
@@ -49,7 +52,7 @@ export default function Workout({ workoutId, onExit, onMinimize }) {
         <div className="grow-title">
           <div className="w-title">{workout.name}</div>
           <div className="muted small">
-            {wes.length ? `Exercise ${idx + 1} of ${wes.length}` : 'No exercises yet'} · {allSets.length} sets logged
+            {wes.length ? `Exercise ${idx + 1} of ${wes.length}` : 'No exercises yet'} · {allSets.length} {allSets.length === 1 ? 'set' : 'sets'} logged
           </div>
         </div>
         <div className="row-gap">
@@ -69,6 +72,7 @@ export default function Workout({ workoutId, onExit, onMinimize }) {
           original={we.original_exercise_id ? exMap[we.original_exercise_id] : null}
           exMap={exMap}
           onSwap={() => setSheet('swap')}
+          onProgress={() => setProgressFor(we.exercise_id)}
           we={we}
           ex={ex}
           sets={allSets.filter((s) => s.workout_exercise_id === we.id)}
@@ -156,7 +160,7 @@ function warmupSummary(w) {
   return `${w.minutes} min · ${fmtNum(w.incline_pct)} % · ${fmtNum(w.speed_kmh ? Math.round(w.speed_kmh * 10) / 10 : 0)} km/h`
 }
 
-function ExercisePanel({ workout, original, exMap, onSwap, we, ex: exStored, sets, isLast, onNext, onFinish, onEdit }) {
+function ExercisePanel({ workout, original, exMap, onSwap, onProgress, we, ex: exStored, sets, isLast, onNext, onFinish, onEdit }) {
   const [lbOn, setLbOn] = useState(!!exStored.show_lbs)
   const ex = useMemo(() => ({ ...exStored, show_lbs: lbOn }), [exStored, lbOn])
   const last = useLiveQuery(() => lastTimeSets(ex.id, we.workout_id), [ex.id, we.workout_id])
@@ -171,7 +175,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, we, ex: exStored, set
     <>
       <section className="panel">
         <div className="ex-head">
-          <ExName ex={ex} big />
+          <button type="button" className="name-btn" onClick={onProgress} aria-label={`Progress for ${ex.name}`}><ExName ex={ex} big /></button>
           <span className="head-side">
             <button type="button" className="btn ghost small-btn" onClick={onSwap} aria-label="Swap for an alternative exercise">⇄ Swap</button>
             {we.target_reps ? <span className="muted small nowrap">{we.target_sets} × {String(we.target_reps).replace('-', '–')}</span> : null}

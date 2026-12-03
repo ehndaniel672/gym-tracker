@@ -4,11 +4,12 @@ import Start from './Start'
 import Workout from './Workout'
 import Settings from './Settings'
 import History from './History'
+import Progress from './Progress'
 import { Sheet } from './ui'
 import LiveBar from './LiveBar'
 
 const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString()
-const TABS = [['start', 'Workout'], ['history', 'History'], ['settings', 'Settings']]
+const TABS = [['start', 'Workout'], ['history', 'History'], ['progress', 'Progress'], ['settings', 'Settings']]
 
 export default function App() {
   const [ready, setReady] = useState(false)
@@ -41,6 +42,7 @@ export default function App() {
       {workoutId ? <LiveBar workoutId={workoutId} onOpen={() => setMinimized(false)} /> : null}
       {tab === 'start' ? <Start onOpen={open} /> : null}
       {tab === 'history' ? <History onContinue={open} /> : null}
+      {tab === 'progress' ? <Progress /> : null}
       {tab === 'settings' ? <Settings onBack={() => setTab('start')} /> : null}
       <nav className="tabbar" aria-label="Main">
         {TABS.map(([k, label]) => (
