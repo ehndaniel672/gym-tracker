@@ -3,13 +3,17 @@ import { db, syncSeed, requestPersistence } from './db'
 import Start from './Start'
 import Workout from './Workout'
 import Settings from './Settings'
+import History from './History'
+import { Sheet } from './ui'
 
 const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString()
+const TABS = [['start', 'Workout'], ['history', 'History'], ['settings', 'Settings']]
 
 export default function App() {
   const [ready, setReady] = useState(false)
   const [workoutId, setWorkoutId] = useState(null)
-  const [settings, setSettings] = useState(false)
+  const [tab, setTab] = useState('start')
+  const [summary, setSummary] = useState(null)
 
   useEffect(() => {
     ;(async () => {
@@ -23,7 +27,24 @@ export default function App() {
   }, [])
 
   if (!ready) return <main className="screen"><p className="muted">Loading…</p></main>
-  if (workoutId) return <Workout workoutId={workoutId} onExit={() => setWorkoutId(null)} />
-  if (settings) return <Settings onBack={() => setSettings(false)} />
-  return <Start onOpen={setWorkoutId} onSettings={() => setSettings(true)} />
+  if (workoutId) {
+    return <Workout workoutId={workoutId} onExit={(s) => { setWorkoutId(null); setTab('start'); setSummary(s || null) }} />
+  }
+  return (
+    <>
+      {tab === 'start' ? <Start onOpen={setWorkoutId} /> : null}
+      {tab === 'history' ? <History onContinue={setWorkoutId} /> : null}
+      {tab === 'settings' ? <Settings onBack={() => setTab('start')} /> : null}
+      <nav className="tabbar" aria-label="Main">
+        {TABS.map(([k, label]) => (
+          <button type="button" key={k} className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>
+        ))}
+      </nav>
+      {summary ? (
+        <Sheet title={summary} onClose={() => setSummary(null)}>
+          <button type="button" className="btn accent full" onClick={() => setSummary(null)}>OK</button>
+        </Sheet>
+      ) : null}
+    </>
+  )
 }

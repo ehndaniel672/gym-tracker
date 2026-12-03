@@ -104,3 +104,21 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .arrows { display: flex; gap: 2px; flex: none; }
 .arrows .x-btn { min-width: 40px; min-height: 44px; }
 .arrows .x-btn:disabled { opacity: 0.25; }
+
+.with-tabs { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #12151A; border-top: 1px solid #23272F; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+.tabbar button { min-height: 56px; border: 0; background: transparent; color: #9AA1AC; font-size: 13px; font-weight: 600; }
+.tabbar button.on { color: #C6F432; }
+.pr-banner { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 14px; border: 0; border-radius: 14px; background: #C6F432; color: #0F1115; font-size: 14px; font-weight: 600; min-height: 44px; }
+.pr-tag { font-weight: 800; text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em; flex: none; }
+.pr-chip { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; background: #C6F432; color: #0F1115; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-head { text-align: center; font-size: 11px; color: #9AA1AC; padding: 4px 0; }
+.cal-day { min-height: 44px; border: 1px solid transparent; border-radius: 10px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; }
+.cal-day.today { border-color: #3A3F48; }
+.cal-day.sel { background: #2C3038; }
+.dots { display: flex; gap: 2px; min-height: 6px; }
+.dots i, .dot { display: inline-block; width: 6px; height: 6px; border-radius: 3px; }
+.dot { margin-right: 6px; vertical-align: middle; }
+.hist-row { align-items: center; }
+.detail-set { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; min-height: 40px; border: 0; background: transparent; text-align: left; font-size: 15px; padding: 2px 0; }

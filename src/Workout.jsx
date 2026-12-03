@@ -8,6 +8,7 @@ import {
 } from './logic'
 import { Stepper, Sheet, ExName, useNumPad } from './ui'
 import { RestBar, unlockAudio, useWakeLock } from './Rest'
+import { prsForExercise, prText, prsForWorkout } from './prs'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
@@ -30,8 +31,10 @@ export default function Workout({ workoutId, onExit }) {
   const showWarmup = warmupOpen || (idx === 0 && workout.warmup?.status === 'pending' && warmupSetting?.value !== false)
 
   async function finish() {
-    await finishWorkout(workoutId)
-    onExit()
+    const marks = await prsForWorkout(workoutId)
+    const saved = await finishWorkout(workoutId)
+    const mins = Math.max(1, Math.round((Date.now() - new Date(workout.started)) / 60000))
+    onExit(saved ? `${workout.name} done · ${mins} min · ${allSets.length} sets · ${marks.size} PR${marks.size === 1 ? '' : 's'}` : null)
   }
   function askFinish() {
     const unlogged = wes.some((w) => allSets.filter((s) => s.workout_exercise_id === w.id).length < (w.planned_sets || 0))
@@ -137,6 +140,15 @@ export default function Workout({ workoutId, onExit }) {
   )
 }
 
+function PrBanner({ workout }) {
+  if (!workout.pr_banner) return null
+  return (
+    <button type="button" className="pr-banner" onClick={() => db.workouts.update(workout.id, { pr_banner: null })} aria-label="Dismiss PR">
+      <span className="pr-tag">New PR</span> {workout.pr_banner.text}
+    </button>
+  )
+}
+
 function warmupSummary(w) {
   if (!w || w.status === 'pending') return 'not filled in'
   if (w.status === 'skipped') return 'skipped'
@@ -147,6 +159,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, we, ex: exStored, set
   const [lbOn, setLbOn] = useState(!!exStored.show_lbs)
   const ex = useMemo(() => ({ ...exStored, show_lbs: lbOn }), [exStored, lbOn])
   const last = useLiveQuery(() => lastTimeSets(ex.id, we.workout_id), [ex.id, we.workout_id])
+  const marks = useLiveQuery(() => prsForWorkout(we.workout_id), [we.workout_id], new Map())
   const logged = useMemo(() => [...sets].sort((a, b) => a.set_index - b.set_index), [sets])
   const loggedIdx = new Set(logged.map((s) => s.set_index))
   const rows = Math.max(we.planned_sets || 0, logged.length ? logged[logged.length - 1].set_index + 1 : 0)
@@ -176,7 +189,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, we, ex: exStored, set
               <span className="set-n">{s ? (SET_TYPE_LABEL[s.set_type] || i + 1) : i + 1}</span>
               <span className="muted">{last === undefined ? '…' : fmtSet(ex, lt)}</span>
               {s ? (
-                <button type="button" className="link-btn" onClick={() => onEdit(s)}>{s.exercise_id !== ex.id && exMap[s.exercise_id] ? `${exMap[s.exercise_id].name}: ` : ''}{fmtSet(exMap[s.exercise_id] || ex, s)} ✓</button>
+                <button type="button" className="link-btn" onClick={() => onEdit(s)}>{s.exercise_id !== ex.id && exMap[s.exercise_id] ? `${exMap[s.exercise_id].name}: ` : ''}{fmtSet(exMap[s.exercise_id] || ex, s)} ✓{marks.has(s.id) ? <span className="pr-chip">PR</span> : null}</button>
               ) : (
                 <span className="muted">{i === current ? 'now' : ''}</span>
               )}
@@ -195,10 +208,10 @@ function ExercisePanel({ workout, original, exMap, onSwap, we, ex: exStored, set
         ) : null}
         {current != null && last !== undefined ? (
           <Entry key={current} we={we} ex={ex} index={current} last={last} today={logged}
-            restBar={<RestBar workout={workout} nextLabel={`set ${current + 1}`} />} />
+            restBar={<><PrBanner workout={workout} /><RestBar workout={workout} nextLabel={`set ${current + 1}`} /></>} />
         ) : null}
       </section>
-      {current == null ? <RestBar workout={workout} nextLabel="next exercise" /> : null}
+      {current == null ? <><PrBanner workout={workout} /><RestBar workout={workout} nextLabel="next exercise" /></> : null}
       {current == null ? (
         isLast ? (
           <button type="button" className="btn light big-btn" onClick={onFinish}>Finish workout</button>
@@ -230,7 +243,10 @@ function Entry({ we, ex, index, last, today, restBar }) {
   async function log() {
     setBusy(true)
     unlockAudio()
-    await logSet(we, index, { kg: ex.timed ? 0 : kg, reps, set_type: type, rpe })
+    const id = await logSet(we, index, { kg: ex.timed ? 0 : kg, reps, set_type: type, rpe })
+    // PR check (F12): silent banner, kept on the workout until the next set.
+    const m = await prsForExercise(we.exercise_id)
+    await db.workouts.update(we.workout_id, { pr_banner: m.has(id) ? { set_id: id, text: prText(m.get(id), ex) } : null })
   }
 
   return (
@@ -279,7 +295,7 @@ function Entry({ we, ex, index, last, today, restBar }) {
   )
 }
 
-function EditSet({ set, ex, onClose }) {
+export function EditSet({ set, ex, onClose }) {
   const [pad, openPad] = useNumPad()
   const [kg, setKg] = useState(set.kg)
   const [reps, setReps] = useState(set.reps)

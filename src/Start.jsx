@@ -25,7 +25,7 @@ export default function Start({ onOpen, onSettings }) {
   }
 
   return (
-    <main className="screen">
+    <main className="screen with-tabs">
       {open ? (
         <div className="continue-bar">
           <span>
@@ -41,10 +41,7 @@ export default function Start({ onOpen, onSettings }) {
         </div>
       ) : null}
       <header className="page-head">
-        <div className="w-head">
-          <h1>Start a workout</h1>
-          <button type="button" className="btn ghost small-btn" aria-label="Settings" onClick={onSettings}>⚙</button>
-        </div>
+        <h1>Start a workout</h1>
         <p className="muted">4-day split · 2 working sets per exercise</p>
       </header>
       <section className="list">

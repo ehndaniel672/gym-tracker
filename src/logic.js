@@ -112,11 +112,13 @@ export async function addExerciseToWorkout(workoutId, exerciseId) {
 export async function logSet(we, index, { kg, reps, set_type, rpe }) {
   const rest = restSeconds(we.rest_sec, await getSetting('defaultRestSec'))
   await db.workouts.update(we.workout_id, { rest_ends_at: Date.now() + rest * 1000, rest_total: rest, updated_at: now() })
+  const id = uid()
   await db.sets.add({
-    id: uid(), workout_id: we.workout_id, workout_exercise_id: we.id, exercise_id: we.exercise_id,
+    id, workout_id: we.workout_id, workout_exercise_id: we.id, exercise_id: we.exercise_id,
     set_index: index, set_type, kg, reps, rpe: rpe ?? null, completed_at: now(), updated_at: now(),
   })
   if (index + 1 > (we.planned_sets || 0)) await db.workoutExercises.update(we.id, { planned_sets: index + 1 })
+  return id
 }
 
 // Ends the workout; a workout with no logged sets is discarded (spec: Finishing 2).

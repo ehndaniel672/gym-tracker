@@ -59,10 +59,9 @@ function SettingsMain({ onBack, onOpen }) {
   const restText = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`
 
   return (
-    <main className="screen">
+    <main className="screen with-tabs">
       <header className="w-head">
         <h1>Settings</h1>
-        <button type="button" className="btn ghost small-btn" onClick={onBack}>Done</button>
       </header>
       <section className="panel">
         <Choice label="Plate step" value={s.plateIncrement} options={[1.25, 2.5, 5]} fmt={(o) => `${o} kg`} onPick={(o) => setSetting('plateIncrement', o)} />
