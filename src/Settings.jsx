@@ -4,6 +4,7 @@ import { db, setSetting } from './db'
 import { Stepper, Sheet } from './ui'
 import Exercises from './Exercises'
 import Routines from './Routines'
+import { fillSampleData, sampleCount, removeSampleData } from './sample'
 import { exportBackup, exportCsv, parseBackup, restoreBackup, undoRestore, deleteAllWorkouts, workoutCounts } from './backup'
 
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -34,6 +35,8 @@ export default function Settings({ onBack }) {
 function SettingsMain({ onBack, onOpen }) {
   const rows = useLiveQuery(() => db.settings.toArray(), [], [])
   const counts = useLiveQuery(() => workoutCounts(), [], { workouts: 0, sets: 0 })
+  const samples = useLiveQuery(() => sampleCount(), [], 0)
+  const [busy, setBusy] = useState(false)
   const fileRef = useRef(null)
   const [sheet, setSheet] = useState(null) // {restore: data} | 'delete' | 'delete2' | {msg}
   const hasCopy = rows.some((r) => r.key === 'restoreSafetyCopy')
@@ -96,7 +99,16 @@ function SettingsMain({ onBack, onOpen }) {
 
       <h2 className="section-title">Test data</h2>
       <section className="panel">
-        <p className="muted small">Removes every workout and set. Exercises, routines, swaps and settings stay.</p>
+        <p className="muted small">Sample data fills History, PRs and charts with past workouts that follow your routines, so you can see how long-term charts look. Remove it before logging real workouts: PRs compare against it.</p>
+        <div className="seg wide-seg" role="group" aria-label="Fill with sample data">
+          {[[3, '3 months'], [12, '1 year'], [24, '2 years']].map(([m, l]) => (
+            <button type="button" key={m} disabled={busy} onClick={async () => { setBusy(true); const r = await fillSampleData(m); setBusy(false); setSheet({ msg: `Added ${r.workouts} sample workouts with ${r.sets} sets.` }) }}>{l}</button>
+          ))}
+        </div>
+        {samples ? (
+          <button type="button" className="btn ghost full" onClick={async () => { const n = await removeSampleData(); setSheet({ msg: `Removed ${n} sample workouts. Your own workouts are untouched.` }) }}>Remove sample data ({samples} workouts)</button>
+        ) : null}
+        <p className="muted small">Delete all workouts removes every workout and set, sample or real. Exercises, routines, swaps and settings stay.</p>
         <button type="button" className="btn danger full" disabled={!counts.workouts} onClick={() => setSheet('delete')}>Delete all workouts</button>
       </section>
 

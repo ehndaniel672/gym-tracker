@@ -141,3 +141,6 @@ h1 { font-size: 26px; margin: 0 0 4px; }
 .chart { width: 100%; height: auto; display: block; }
 .chart-empty { height: 120px; display: flex; align-items: center; justify-content: center; }
 .chart-tip { margin: 0; padding: 6px 10px; border-radius: 10px; background: #23272F; }
+
+.preview-row { padding: 10px 14px; }
+.grow-space { flex: 1; min-height: 8px; }
