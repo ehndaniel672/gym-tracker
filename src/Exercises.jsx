@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, now, uid } from './db'
 import { normalize, fmtNum } from './logic'
 import { ExName, Sheet, useNumPad } from './ui'
-import { PATTERN_LABEL, animFor } from './anim'
+import { PATTERN_LABEL, hasDefaultAnim } from './anim'
 import { Figure } from './Visual'
 
 export const MUSCLES = ['chest', 'back', 'shoulders', 'rear delts', 'biceps', 'triceps', 'forearms', 'abs', 'obliques', 'quads', 'hamstrings', 'glutes', 'calves', 'cardio']
@@ -58,7 +58,7 @@ function ExerciseEditor({ ex, onClose }) {
     name: ex.name || '', name_en: ex.name_en || '', my_name: ex.my_name || '',
     muscles_primary: ex.muscles_primary || [], muscles_secondary: ex.muscles_secondary || [],
     equipment: ex.equipment || 'machine', per_side: !!ex.per_side, show_lbs: !!ex.show_lbs,
-    start_kg: ex.start_kg ?? null, timed: ex.timed || null, anim: ex.id ? animFor(ex) : 'stand',
+    start_kg: ex.start_kg ?? null, timed: ex.timed || null, anim: ex.anim || (hasDefaultAnim(ex) ? '' : 'stand'),
   })
   const [pad, openPad] = useNumPad()
   const set = (k, v) => setF({ ...f, [k]: v })
@@ -111,8 +111,9 @@ function ExerciseEditor({ ex, onClose }) {
       <div className="field">
         <span>Animation</span>
         <div className="anim-pick">
-          <span className="thumb"><Figure ex={{ ...ex, ...f }} width={52} height={40} label={false} /></span>
+          <span className="thumb"><Figure ex={{ ...ex, ...f, anim: f.anim || undefined }} width={52} height={40} label={false} /></span>
           <select value={f.anim} onChange={(ev) => set('anim', ev.target.value)} aria-label="Animation">
+            {hasDefaultAnim(ex) ? <option value="">Built-in for this exercise</option> : null}
             {Object.entries(PATTERN_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </div>
