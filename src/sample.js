@@ -58,7 +58,17 @@ export async function fillSampleData(months) {
       })
     }
   }
-  await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, async () => {
+  // Bodyweight (F16): a few mornings a week, slowly drifting down, skipping days that already have an entry.
+  const bw = [], have = new Set((await db.bodyMetrics.toArray()).map((e) => e.id))
+  for (let d = new Date(start); d < end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    if (rand() > 0.45) continue
+    const id = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    if (have.has(id)) continue
+    const progress = (d - start) / (end - start)
+    bw.push({ id, date: id, kg: Math.round((80.5 - 2 * progress + (rand() - 0.5) * 1.2) * 10) / 10, sample: true })
+  }
+  await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, db.bodyMetrics, async () => {
+    await db.bodyMetrics.bulkAdd(bw)
     await db.workouts.bulkAdd(workouts)
     await db.workoutExercises.bulkAdd(wes)
     await db.sets.bulkAdd(sets)
@@ -72,7 +82,8 @@ export async function sampleCount() {
 
 export async function removeSampleData() {
   const ids = (await db.workouts.filter((w) => !!w.sample).toArray()).map((w) => w.id)
-  await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, async () => {
+  await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, db.bodyMetrics, async () => {
+    await db.bodyMetrics.filter((e) => !!e.sample).delete()
     await db.sets.where('workout_id').anyOf(ids).delete()
     await db.workoutExercises.where('workout_id').anyOf(ids).delete()
     await db.workouts.bulkDelete(ids)

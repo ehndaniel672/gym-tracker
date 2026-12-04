@@ -6,9 +6,10 @@ import { PR_LABEL, prsForExercise } from './prs'
 import { sessionsFor, metricValue, progressOverview } from './progress'
 import { ExName } from './ui'
 import { WorkoutDetail } from './History'
+import { MuscleCard, MuscleWeeks, BodyweightRow, Bodyweight } from './Body'
 
 const DAY = 86400000
-const RANGES = [['1m', '1 month', 31], ['3m', '3 months', 92], ['1y', '1 year', 366], ['all', 'All', null]]
+export const RANGES = [['1m', '1 month', 31], ['3m', '3 months', 92], ['1y', '1 year', 366], ['all', 'All', null]]
 const fmtDate = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 const fmtShort = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const r1 = (n) => fmtNum(Math.round(n * 10) / 10)
@@ -17,12 +18,15 @@ const r1 = (n) => fmtNum(Math.round(n * 10) / 10)
 export default function Progress() {
   const [open, setOpen] = useState(null)
   const [workout, setWorkout] = useState(null)
-  useEffect(() => { window.scrollTo(0, 0) }, [open, workout])
+  const [view, setView] = useState(null)
+  useEffect(() => { window.scrollTo(0, 0) }, [open, workout, view])
   const [q, setQ] = useState('')
   const exs = useLiveQuery(() => db.exercises.toArray(), [], [])
   const data = useLiveQuery(() => progressOverview(), [], {})
 
   if (workout) return <WorkoutDetail workoutId={workout} onBack={() => setWorkout(null)} />
+  if (view === 'muscles') return <MuscleWeeks onBack={() => setView(null)} />
+  if (view === 'bodyweight') return <Bodyweight onBack={() => setView(null)} />
   if (open) return <ExerciseProgress exerciseId={open} onBack={() => setOpen(null)} openWorkout={setWorkout} />
   const nq = normalize(q)
   const logged = exs.filter((e) => data[e.id]).sort((a, b) => (data[a.id].last < data[b.id].last ? 1 : -1))
@@ -32,6 +36,8 @@ export default function Progress() {
   return (
     <main className="screen with-tabs">
       <header className="page-head"><h1>Progress</h1></header>
+      <MuscleCard onOpen={() => setView('muscles')} />
+      <BodyweightRow onOpen={() => setView('bodyweight')} />
       {gains.length ? (
         <section className="panel">
           <span className="muted small">Biggest gains · last 4 weeks</span>
@@ -172,7 +178,7 @@ function recordsOf(sessions, marks, ex) {
   return out
 }
 
-function Chart({ points, sel, onSel }) {
+export function Chart({ points, sel, onSel, avg = false, label = 'sessions' }) {
   const W = 340, H = 170, L = 38, R = 10, T = 12, B = 24
   if (!points.length) return <div className="chart-empty muted small">No data in this range.</div>
   const vs = points.map((p) => p.v)
@@ -186,20 +192,21 @@ function Chart({ points, sel, onSel }) {
   const ticks = [lo, (lo + hi) / 2, hi]
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${X(p).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={`Chart with ${points.length} sessions`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={`Chart with ${points.length} ${label}`}>
       {ticks.map((t, i) => (
         <g key={i}>
           <line x1={L} x2={W - R} y1={Y(t)} y2={Y(t)} stroke="#2C3038" />
-          <text x={L - 6} y={Y(t) + 4} textAnchor="end" fontSize="10" fill="#9AA1AC">{Math.round(t)}</text>
+          <text x={L - 6} y={Y(t) + 4} textAnchor="end" fontSize="10" fill="#9AA1AC">{hi - lo < 10 ? fmtNum(Math.round(t * 10) / 10) : Math.round(t)}</text>
         </g>
       ))}
       <text x={L} y={H - 6} fontSize="10" fill="#9AA1AC">{fmtShort(points[0].date)}</text>
       <text x={W - R} y={H - 6} fontSize="10" fill="#9AA1AC" textAnchor="end">{fmtShort(points[points.length - 1].date)}</text>
-      <path d={path} fill="none" stroke="#C6F432" strokeWidth="2.5" strokeLinejoin="round" />
+      {avg ? <path d={points.map((p, i) => `${i ? 'L' : 'M'}${X(p).toFixed(1)},${Y(p.avg).toFixed(1)}`).join(' ')} fill="none" stroke="#C6F432" strokeWidth="2.5" strokeLinejoin="round" className="avg-line" /> : null}
+      <path d={path} fill="none" stroke={avg ? '#5A606B' : '#C6F432'} strokeWidth={avg ? 1.2 : 2.5} strokeLinejoin="round" />
       {points.map((p, i) => (
         <g key={i} onClick={() => onSel(i === sel ? null : i)} style={{ cursor: 'pointer' }}>
-          <circle cx={X(p)} cy={Y(p.v)} r="14" fill="transparent" />
-          <circle cx={X(p)} cy={Y(p.v)} r={p.record ? 6 : 3.5} fill={i === sel ? '#F2F3F5' : '#C6F432'} stroke="#0F1115" strokeWidth="1.5" className={p.record ? 'rec-pt' : 'pt'} />
+          <circle cx={X(p)} cy={Y(p.v)} r={points.length > 60 ? 4 : 14} fill="transparent" />
+          <circle cx={X(p)} cy={Y(p.v)} r={p.record ? 6 : points.length > 60 ? 1.6 : points.length > 25 ? 2.5 : 3.5} fill={i === sel ? '#F2F3F5' : '#C6F432'} stroke="#0F1115" strokeWidth="1.5" className={p.record ? 'rec-pt' : 'pt'} />
         </g>
       ))}
     </svg>

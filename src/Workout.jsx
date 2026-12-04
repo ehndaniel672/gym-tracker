@@ -11,6 +11,7 @@ import { RestBar, unlockAudio, useWakeLock } from './Rest'
 import { prsForExercise, prText, prsForWorkout } from './prs'
 import { ExerciseProgress } from './Progress'
 import { Figure, MuscleMap } from './Visual'
+import { suggestNext } from './overload'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
@@ -166,6 +167,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, onProgress, we, ex: e
   const ex = useMemo(() => ({ ...exStored, show_lbs: lbOn }), [exStored, lbOn])
   const last = useLiveQuery(() => lastTimeSets(ex.id, we.workout_id), [ex.id, we.workout_id])
   const marks = useLiveQuery(() => prsForWorkout(we.workout_id), [we.workout_id], new Map())
+  const suggestion = useLiveQuery(() => suggestNext(ex, we, we.workout_id), [ex.id, we.workout_id, we.target_reps], null)
   const logged = useMemo(() => [...sets].sort((a, b) => a.set_index - b.set_index), [sets])
   const loggedIdx = new Set(logged.map((s) => s.set_index))
   const rows = Math.max(we.planned_sets || 0, logged.length ? logged[logged.length - 1].set_index + 1 : 0)
@@ -214,7 +216,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, onProgress, we, ex: e
           </label>
         ) : null}
         {current != null && last !== undefined ? (
-          <Entry key={current} we={we} ex={ex} index={current} last={last} today={logged}
+          <Entry key={current} we={we} ex={ex} index={current} last={last} today={logged} suggestion={suggestion}
             restBar={<><PrBanner workout={workout} /><RestBar workout={workout} nextLabel={`set ${current + 1}`} /></>} />
         ) : null}
       </section>
@@ -230,7 +232,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, onProgress, we, ex: e
   )
 }
 
-function Entry({ we, ex, index, last, today, restBar }) {
+function Entry({ we, ex, index, last, today, restBar, suggestion }) {
   const start = prefill(ex, we, index, last, today)
   const [kg, setKg] = useState(start.kg)
   const [reps, setReps] = useState(start.reps)
@@ -258,6 +260,7 @@ function Entry({ we, ex, index, last, today, restBar }) {
 
   return (
     <div className="entry">
+      {suggestion ? <Suggestion ex={ex} s={suggestion} used={kg === suggestion.kg && reps === suggestion.reps} onUse={() => { setKg(suggestion.kg); setReps(suggestion.reps) }} /> : null}
       <div className="entry-row">
         <button type="button" className="type-btn" onClick={cycle} aria-label="Change set type">
           {SET_TYPE_LABEL[type] || 'Set ' + (index + 1)}
@@ -441,5 +444,20 @@ function VisualStrip({ ex }) {
       <span className="vs-anim"><Figure ex={ex} width={150} height={104} /></span>
       <span className="vs-map"><MuscleMap ex={ex} /></span>
     </button>
+  )
+}
+
+const SUGGEST_WHY = { up: 'top of the range last time', rep: 'one more rep', same: 'same as last time', down: 'missed the range twice, a bit lighter' }
+
+// Overload suggestion (F17): shown only; "Use" puts it into the entry.
+function Suggestion({ ex, s, used, onUse }) {
+  return (
+    <div className="suggest">
+      <span className="suggest-text">
+        <strong>Next: {fmtSet(ex, s)}</strong>
+        <span className="muted small"> · {SUGGEST_WHY[s.kind]} ({s.lastText})</span>
+      </span>
+      <button type="button" className="btn ghost small-btn" onClick={onUse} disabled={used} aria-label="Use suggestion">{used ? 'Using' : 'Use'}</button>
+    </div>
   )
 }
