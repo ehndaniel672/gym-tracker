@@ -19,15 +19,20 @@ export async function fillSampleData(months) {
   const exMap = Object.fromEntries(exercises.map((e) => [e.id, e]))
   const rand = rng(months * 7919)
   const end = new Date(); end.setHours(0, 0, 0, 0)
-  const start = new Date(end.getTime() - months * 30.4 * DAY)
+  const start = new Date(end.getTime() - months * 30.4 * DAY); start.setHours(0, 0, 0, 0)
   const workouts = [], wes = [], sets = []
+  // One workout a day at most: skip days that already have one (real or sample).
+  const dayKey = (x) => { const t = new Date(x); return `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}` }
+  const busy = new Set((await db.workouts.toArray()).map((w) => dayKey(w.started)))
 
-  for (let d = new Date(start); d < end; d = new Date(d.getTime() + DAY)) {
+  for (let d = new Date(start); d < end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
     for (const r of routines) {
+      if (busy.has(dayKey(d))) break
       if (!r.weekday || WEEKDAY_INDEX[r.weekday] !== d.getDay() || !r.exercises.length) continue
       if (rand() < 0.12) continue // a missed workout now and then
       const progress = (d - start) / (end - start) // 0 → 1 over the period
       const startAt = new Date(d.getTime() + (17 + Math.floor(rand() * 3)) * 3600000 + Math.floor(rand() * 50) * 60000)
+      busy.add(dayKey(d))
       const wid = uid()
       let t = startAt.getTime() + 10 * 60000
       r.exercises.forEach((x, i) => {
