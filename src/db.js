@@ -39,6 +39,7 @@ export async function syncSeed() {
           ...e,
           archived: old ? old.archived : e.archived ? 1 : 0,
           show_lbs: old ? !!old.show_lbs : !!e.show_lbs,
+          machine_note: old ? old.machine_note || '' : '',
           is_custom: false,
           updated_at: now(),
         }

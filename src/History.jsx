@@ -4,7 +4,7 @@ import { db } from './db'
 import { fmtSet } from './logic'
 import { PR_LABEL, prsForWorkout } from './prs'
 import { setVolume } from './backup'
-import { ExName, Sheet } from './ui'
+import { ExName, Sheet, NoteSheet } from './ui'
 import { EditSet } from './Workout'
 
 const COLORS = ['#C6F432', '#6EC8FF', '#FFB86B', '#C9A7FF', '#7BE0B0', '#FF8E8E']
@@ -90,6 +90,7 @@ export default function History({ onContinue }) {
               <span className="exname">
                 <span className="ex-hu"><i className="dot" style={{ background: color(w) }} />{w.name}</span>
                 <span className="ex-en">{fmtDay(w.started)}{w.ended ? ` · ${minutes(w)} min · ${st.sets} sets · ${Math.round(st.vol).toLocaleString('en-GB')} kg` : ' · In progress'}</span>
+                {w.note ? <span className="hist-note">“{w.note}”</span> : null}
               </span>
               {w.ended ? <PrCount workoutId={w.id} /> : <span className="accent small">Continue</span>}
             </button>
@@ -113,6 +114,7 @@ export function WorkoutDetail({ workoutId, onBack }) {
   const marks = useLiveQuery(() => prsForWorkout(workoutId), [workoutId], new Map())
   const [edit, setEdit] = useState(null)
   const [confirm, setConfirm] = useState(false)
+  const [noteOpen, setNoteOpen] = useState(false)
   const exMap = Object.fromEntries(exs.map((e) => [e.id, e]))
   if (!w) return <main className="screen"><button type="button" className="btn ghost small-btn" onClick={onBack}>Back</button></main>
 
@@ -138,6 +140,10 @@ export function WorkoutDetail({ workoutId, onBack }) {
         <button type="button" className="btn ghost small-btn" onClick={onBack}>Back</button>
       </header>
       <p className="muted small">{wu}</p>
+      <button type="button" className={w.note ? 'machine-note' : 'link-btn small'} onClick={() => setNoteOpen(true)} aria-label={w.note ? 'Edit workout note' : 'Add workout note'}>
+        {w.note ? <><span className="muted small">Note</span><span>{w.note}</span></> : '+ Add a note'}
+      </button>
+      {noteOpen ? <NoteSheet title="Workout note" value={w.note} placeholder="How did it go?" onSave={(t) => db.workouts.update(w.id, { note: t })} onClose={() => setNoteOpen(false)} /> : null}
       {wes.map((we) => {
         const ss = sets.filter((s) => s.workout_exercise_id === we.id).sort((a, b) => a.set_index - b.set_index)
         if (!ss.length) return null

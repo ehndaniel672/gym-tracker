@@ -6,7 +6,7 @@ import {
   weightStep, lastTimeSets, prefill, logSet, finishWorkout, lastWarmup, addExerciseToWorkout, normalize, swapExercise,
   isBodyweight,
 } from './logic'
-import { Stepper, Sheet, ExName, useNumPad } from './ui'
+import { Stepper, Sheet, ExName, useNumPad, NoteSheet } from './ui'
 import { RestBar, unlockAudio, useWakeLock } from './Rest'
 import { prsForExercise, prText, prsForWorkout } from './prs'
 import { ExerciseProgress } from './Progress'
@@ -38,7 +38,7 @@ export default function Workout({ workoutId, onExit, onMinimize }) {
     const marks = await prsForWorkout(workoutId)
     const saved = await finishWorkout(workoutId)
     const mins = Math.max(1, Math.round((Date.now() - new Date(workout.started)) / 60000))
-    onExit(saved ? `${workout.name} done · ${mins} min · ${allSets.length} sets · ${marks.size} PR${marks.size === 1 ? '' : 's'}` : null)
+    onExit(saved ? { id: workoutId, text: `${workout.name} done · ${mins} min · ${allSets.length} sets · ${marks.size} PR${marks.size === 1 ? '' : 's'}` } : null)
   }
   function askFinish() {
     const unlogged = wes.some((w) => allSets.filter((s) => s.workout_exercise_id === w.id).length < (w.planned_sets || 0))
@@ -185,6 +185,7 @@ function ExercisePanel({ workout, original, exMap, onSwap, onProgress, we, ex: e
           </span>
         </div>
         {original ? <span className="accent small">Swapped in for {original.name}</span> : null}
+        <MachineNote ex={ex} />
         <VisualStrip ex={ex} />
         <div className="set-grid set-head muted small">
           <span>Set</span><span>Last time</span><span>Today</span><span></span>
@@ -459,5 +460,20 @@ function Suggestion({ ex, s, used, onUse }) {
       </span>
       <button type="button" className="btn ghost small-btn" onClick={onUse} disabled={used} aria-label="Use suggestion">{used ? 'Using' : 'Use'}</button>
     </div>
+  )
+}
+
+// Machine settings note (gym trial, 4 Dec): one per exercise, kept until changed.
+function MachineNote({ ex }) {
+  const [open, setOpen] = useState(false)
+  const note = ex.machine_note || ''
+  return (
+    <>
+      <button type="button" className={note ? 'machine-note' : 'link-btn small'} onClick={() => setOpen(true)} aria-label={note ? `Machine settings: ${note}, edit` : 'Add machine settings'}>
+        {note ? <><span className="muted small">Machine settings</span><span>{note}</span></> : '+ Machine settings'}
+      </button>
+      {open ? <NoteSheet title="Machine settings" value={note} placeholder="e.g. seat 4, back pad 3, handles middle"
+        onSave={(t) => db.exercises.update(ex.id, { machine_note: t, updated_at: new Date().toISOString() })} onClose={() => setOpen(false)} /> : null}
+    </>
   )
 }

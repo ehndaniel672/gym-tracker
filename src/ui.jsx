@@ -24,6 +24,21 @@ export function Sheet({ title, children, onClose }) {
   )
 }
 
+// Free-text note editor: machine settings per exercise, or how a workout went.
+export function NoteSheet({ title, value, placeholder, onSave, onClose }) {
+  const [text, setText] = useState(value || '')
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <textarea className="note-input" rows={4} value={text} placeholder={placeholder} autoFocus
+        onChange={(e) => setText(e.target.value)} aria-label={title} maxLength={500} />
+      <div className="row-gap">
+        <button type="button" className="btn ghost grow" onClick={onClose}>Cancel</button>
+        <button type="button" className="btn accent grow" onClick={() => { onSave(text.trim()); onClose() }}>Save</button>
+      </div>
+    </Sheet>
+  )
+}
+
 export function ExName({ ex, big }) {
   return (
     <span className="exname">

@@ -52,10 +52,21 @@ export default function App() {
         ))}
       </nav>
       {summary ? (
-        <Sheet title={summary} onClose={() => setSummary(null)}>
+        <Sheet title={summary.text} onClose={() => setSummary(null)}>
+          <WorkoutNoteField workoutId={summary.id} />
           <button type="button" className="btn accent full" onClick={() => setSummary(null)}>OK</button>
         </Sheet>
       ) : null}
     </div>
+  )
+}
+
+// Workout note on the finish summary: saved as you type, editable later in History.
+function WorkoutNoteField({ workoutId }) {
+  const [text, setText] = useState('')
+  return (
+    <textarea className="note-input" rows={3} value={text} maxLength={500} aria-label="Workout note"
+      placeholder="How did it go? (optional)"
+      onChange={(e) => { setText(e.target.value); db.workouts.update(workoutId, { note: e.target.value.trim() }) }} />
   )
 }

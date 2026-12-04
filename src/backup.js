@@ -82,9 +82,9 @@ export async function exportCsv() {
     const wu = w.warmup && w.warmup.status === 'done'
       ? `${w.warmup.minutes} min · ${w.warmup.incline_pct} % · ${Math.round(w.warmup.speed_kmh * 10) / 10} km/h`
       : w.warmup && w.warmup.status === 'skipped' ? 'skipped' : ''
-    return [w.started.slice(0, 10), w.name, mins, new Set(ws.map((s) => s.workout_exercise_id)).size, ws.length, Math.round(vol), wu]
+    return [w.started.slice(0, 10), w.name, mins, new Set(ws.map((s) => s.workout_exercise_id)).size, ws.length, Math.round(vol), wu, w.note || '']
   })
-  const workoutsFile = csv([['Date', 'Routine', 'Duration (min)', 'Exercises', 'Sets', 'Total volume (kg)', 'Warm-up'], ...workoutRows])
+  const workoutsFile = csv([['Date', 'Routine', 'Duration (min)', 'Exercises', 'Sets', 'Total volume (kg)', 'Warm-up', 'Note'], ...workoutRows])
   const d = today()
   const ok = await deliver([
     new File([setsFile], `gym-sets-${d}.csv`, { type: 'text/csv' }),
